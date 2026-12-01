@@ -73,6 +73,11 @@ const common = {
   setupFiles: ['./tests/setup-env.ts'],
   environment: 'node',
   testTimeout: 30_000,
+  // CI log volume, not correctness: the default reporter echoes every test's
+  // stdout/stderr, which turns the two full-suite runs into ~2.8 MB of log.
+  // Silence the intercepted console on CI only; local runs keep their output,
+  // and `vi.spyOn(console, …)` assertions still capture what they assert.
+  silent: process.env.CI === 'true',
   server: {
     deps: {
       // The npm-published `dsh-scope` imports the harness's Cordis scope.
