@@ -25,6 +25,30 @@ function capture() {
   }
 }
 
+/**
+ * `flush()` is deadline-bounded by design (AP8: a stuck sink never blocks
+ * shutdown forever), so on a loaded runner it can return before the file
+ * sink's serialized write has landed. Poll for the complete records instead
+ * of reading the mirror at an arbitrary instant.
+ */
+async function readRecords(path: string, minimum = 1): Promise<Array<Record<string, unknown>>> {
+  const deadline = Date.now() + 10_000
+  let last = 'no complete record'
+  while (Date.now() < deadline) {
+    try {
+      const lines = (await readFile(path, 'utf8')).trim().split('\n').filter(line => line.length > 0)
+      const records = lines.map(line => JSON.parse(line) as Record<string, unknown>)
+      if (records.length >= minimum) return records
+      last = `${String(records.length)} of ${String(minimum)} records`
+    } catch (error) {
+      // A half-written NDJSON line is a legitimate transient state.
+      last = error instanceof Error ? error.message : String(error)
+    }
+    await new Promise(resolve => setTimeout(resolve, 50))
+  }
+  throw new Error(`timed out reading ${String(minimum)} record(s) from ${path} (last: ${last})`)
+}
+
 async function withMirror(
   logging: Record<string, unknown>,
   run: (logger: ReturnType<typeof createRuntimeLogger>, path: string) => Promise<void>,
@@ -92,8 +116,7 @@ describe('runtime logger factory (design §15)', () => {
       channel.install(logger)
       channel.diagnostic('error', { type: 'cache', event: 'write-dropped', dropped: 3 })
       await logger.flush('test')
-      const lines = (await readFile(path, 'utf8')).trim().split('\n')
-      expect(JSON.parse(lines.at(-1) ?? '')).toMatchObject({
+      expect((await readRecords(path)).at(-1)).toMatchObject({
         type: 'cache', event: 'write-dropped', dropped: 3,
         level: 'error', component: 'gateway.runtime', v: 1,
       })
@@ -107,10 +130,8 @@ describe('runtime logger factory (design §15)', () => {
       channel.diagnostic('info', { type: 'usage-ship', event: 'replayed', rows: 5 })
       channel.diagnostic('error', { type: 'usage-ship', event: 'failed' })
       await logger.flush('test')
-      const lines = (await readFile(path, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as {
-        event?: string
-      })
-      expect(lines.map(line => line.event)).toEqual(['failed'])
+      const records = await readRecords(path)
+      expect(records.map(record => record.event)).toEqual(['failed'])
     })
   })
 })
