@@ -3,7 +3,7 @@
 # Stage 1 builds the single-file bundle and the admin SPA. Stage 2 ships only
 # those artefacts, so the runtime image has no toolchain and no workspace.
 
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 # Node 25+ no longer ships Corepack; install the pinned pnpm with npm so the
 # image builds on both the current LTS and a future base-image bump. The pin
@@ -24,7 +24,7 @@ RUN pnpm install --frozen-lockfile
 # are plain Node/pnpm entry points; no extra runtime is needed.
 RUN pnpm run build && pnpm run build:standalone
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 WORKDIR /app
 # The control plane serves the SPA from AIFUDOGS_CONSOLE_DIR; the bundle's
 # source-relative default cannot resolve inside this image.

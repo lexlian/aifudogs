@@ -86,6 +86,13 @@ updates:
       time: '07:00'
       timezone: 'Asia/Shanghai'
     open-pull-requests-limit: 3
+    # The image follows the LTS line only. Node 25 is odd-numbered and EOL
+    # after six months (and ships no Corepack), so Dependabot must not raise
+    # that bump again; runtime upgrades are deliberate, repo-wide changes.
+    # Docker ignore versions use Bundler syntax: >= 25.0, < 26.0.
+    ignore:
+      - dependency-name: 'node'
+        versions: ['~> 25.0']
     labels:
       - 'dependencies'
       - 'docker'

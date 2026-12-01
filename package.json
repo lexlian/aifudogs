@@ -15,7 +15,7 @@
   "type": "module",
   "packageManager": "pnpm@11.12.0",
   "engines": {
-    "node": ">=24.9"
+    "node": ">=26.0.0"
   },
   "bin": {
     "aifudogs": "packages/cli/bin/aifudogs.mjs",
