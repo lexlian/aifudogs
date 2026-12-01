@@ -3,7 +3,7 @@
 # Stage 1 builds the single-file bundle and the admin SPA. Stage 2 ships only
 # those artefacts, so the runtime image has no toolchain and no workspace.
 
-FROM node:24-bookworm-slim AS build
+FROM node:25-bookworm-slim AS build
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@11.12.0 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
@@ -19,7 +19,7 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm run build:console
 RUN pnpm run build:standalone
 
-FROM node:24-bookworm-slim
+FROM node:25-bookworm-slim
 WORKDIR /app
 # The control plane serves the SPA from AIFUDOGS_CONSOLE_DIR; the bundle's
 # source-relative default cannot resolve inside this image.
