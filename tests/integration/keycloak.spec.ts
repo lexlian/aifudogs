@@ -553,7 +553,16 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
     async () => {
       const debugPort = await freePort()
       const profile = await mkdtemp(join(tmpdir(), 'aifudogs-keycloak-chrome-'))
-      const chrome = spawn(CHROME!, chromeArgs(debugPort, join(profile, 'chrome')), { stdio: 'ignore' })
+      // Chrome's own words are the only evidence when the debug port never
+      // binds, so the launch keeps stderr instead of discarding it.
+      const chromeLog: string[] = []
+      const chrome = spawn(CHROME!, chromeArgs(debugPort, join(profile, 'chrome')), {
+        stdio: ['ignore', 'ignore', 'pipe'],
+      })
+      chrome.stderr?.on('data', (chunk: Buffer) => {
+        chromeLog.push(chunk.toString('utf8'))
+        if (chromeLog.length > 100) chromeLog.splice(0, 50)
+      })
       let browser: Awaited<ReturnType<typeof connect>> | undefined
       cleanup.push(async () => {
         // Close the socket, wait for the process, and only then remove the
@@ -575,7 +584,16 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
         }
         await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
       })
-      browser = await connect(debugPort)
+      try {
+        browser = await connect(debugPort)
+      } catch (error) {
+        const log = chromeLog.join('').trim().slice(-2_000)
+        throw new Error(
+          `${error instanceof Error ? error.message : String(error)}`
+          + `\nchrome exitCode=${String(chrome.exitCode)} signal=${String(chrome.signalCode)}`
+          + (log === '' ? '\nchrome wrote nothing to stderr' : `\nchrome stderr:\n${log}`),
+        )
+      }
 
       // 1. The console guards every screen: an anonymous visit renders the
       //    sign-in card, not the overview.

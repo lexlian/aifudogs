@@ -33,6 +33,11 @@ export function chromeArgs(debugPort: number, profile: string): readonly string[
     '--headless=new',
     '--disable-gpu',
     '--no-sandbox',
+    // The CI container's `/dev/shm` is small and Chrome's renderer crashes
+    // without it, which surfaces as a debug port that never binds.
+    '--disable-dev-shm-usage',
+    '--disable-extensions',
+    '--disable-background-networking',
     '--no-first-run',
     `--remote-debugging-port=${String(debugPort)}`,
     `--user-data-dir=${profile}`,
@@ -87,9 +92,10 @@ export async function until<T>(
 /**
  * Connect to the page target of a running Chrome.
  * @param debugPort - the DevTools port the process was started with.
+ * @param timeoutMs - how long to wait for the debug port to serve a target.
  * @returns the driver.
  */
-export async function connect(debugPort: number): Promise<Browser> {
+export async function connect(debugPort: number, timeoutMs = 45_000): Promise<Browser> {
   interface Target {
     readonly type: string
     readonly webSocketDebuggerUrl: string
@@ -102,7 +108,7 @@ export async function connect(debugPort: number): Promise<Browser> {
     } catch {
       return undefined
     }
-  }, 'the browser target')
+  }, `the browser target on port ${String(debugPort)}`, timeoutMs)
 
   const socket = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise<void>((resolve, reject) => {
