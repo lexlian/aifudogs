@@ -607,25 +607,26 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
       }, 'the IdP login page')
 
       // 3. The real login form, filled and submitted as a person would.
+      //    Keycloak can swap the form while it loads, so checking the fields
+      //    and filling them in separate evaluations leaves a window where
+      //    the second one lands on a replaced form. Fill atomically and let
+      //    `until` retry until both inputs are really there.
       await until(
-        () => browser.evaluate<boolean>('Boolean(document.querySelector("#username") && document.querySelector("#password"))'),
-        'the Keycloak login form',
+        () => browser.evaluate<boolean>(`(() => {
+          const username = document.querySelector('#username')
+          const password = document.querySelector('#password')
+          if (!(username instanceof HTMLInputElement) || !(password instanceof HTMLInputElement)) return undefined
+          username.value = ${JSON.stringify(USERNAME)}
+          username.dispatchEvent(new Event('input', { bubbles: true }))
+          password.value = ${JSON.stringify(PASSWORD)}
+          password.dispatchEvent(new Event('input', { bubbles: true }))
+          const submit = document.querySelector('#kc-login')
+          if (submit instanceof HTMLElement) submit.click()
+          else document.querySelector('#kc-form-login')?.submit()
+          return true
+        })()`),
+        'the filled Keycloak login form',
       )
-      await browser.evaluate(`(() => {
-        const username = document.querySelector('#username')
-        const password = document.querySelector('#password')
-        if (!(username instanceof HTMLInputElement) || !(password instanceof HTMLInputElement)) {
-          throw new Error('the login form is missing its fields')
-        }
-        username.value = ${JSON.stringify(USERNAME)}
-        username.dispatchEvent(new Event('input', { bubbles: true }))
-        password.value = ${JSON.stringify(PASSWORD)}
-        password.dispatchEvent(new Event('input', { bubbles: true }))
-        const submit = document.querySelector('#kc-login')
-        if (submit instanceof HTMLElement) submit.click()
-        else document.querySelector('#kc-form-login')?.submit()
-        return true
-      })()`)
 
       // 4. The callback sets the session cookie and the SPA renders.
       await until(async () => {

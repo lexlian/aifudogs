@@ -69,11 +69,10 @@ jobs:
       # V8 coverage can mark a loaded-but-uncalled export covered, so the
       # manifest's obligations are paired with a static reachability ratchet.
       - run: bun run verify:reachability
-      # The fast lane must stay meaningfully
-      # faster than the same scope run with --isolate. Two suites, one job, so
-      # runner noise is correlated. Correctness is still gated by `bun run test`.
-      - name: Test lane budget
-        run: bun run verify:test-lane-budget
+      # The relative test-lane budget stays out of push/PR CI: it runs the
+      # whole fast-lane scope twice (normal and --isolate) and costs ~7 min on
+      # a shared runner without gating correctness. `bun run test` owns that,
+      # and the budget remains available as `bun run verify:test-lane-budget`.
       # Evidence stays available when the gate fails; that is when it is read.
       - uses: actions/upload-artifact@v4
         if: always()
