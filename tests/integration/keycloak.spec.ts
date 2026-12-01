@@ -46,6 +46,8 @@ const CONTROL_PORT = 19080
 const REDIRECT_URI = `http://127.0.0.1:${CONTROL_PORT}/admin/oidc/callback`
 const USERNAME = 'admin'
 const PASSWORD = 'aifudogs-test'
+/** The directory connector's bearer token; `/scim/*` accepts nothing else. */
+const SCIM_TOKEN = 'keycloak-scim-token'
 
 const enabled = process.env.AIFUDOGS_IDP_E2E === '1'
 /**
@@ -391,13 +393,21 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
 
     const config: CliConfig = {
       dataDir: directory,
+      // The tenant this deployment serves. It is `accessPolicy.org` — the one
+      // fact `control`, `keys` and `serve` all read — not a control-plane
+      // field, so the bootstrap admin's grant is scoped to the same org the
+      // IdP's `org` claim maps to. A mismatch denies every call with
+      // `no_covering_grant`.
+      accessPolicy: { org: 'acme' },
       controlPlane: {
         host: '127.0.0.1',
         port: CONTROL_PORT,
-        org: 'acme',
         admin: USERNAME,
         adminToken: 'bootstrap-token',
         signingSecret: 'keycloak-signing-secret',
+        // The directory connector's credential: `/scim/*` is a service
+        // surface, separate from the admin token by design.
+        scimToken: SCIM_TOKEN,
         ...(CONSOLE_BUILT ? { console: CONSOLE_DIST } : {}),
         oidc: {
           issuerUrl: `${keycloak}/realms/${REALM}`,
@@ -457,13 +467,16 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
 
   it('provisions a Keycloak user through SCIM and resolves the chain at sign-in', async () => {
     const provisioning = await keycloakProvision(keycloak!, 'platform')
-    const admin = { authorization: 'Bearer bootstrap-token', 'content-type': 'application/json' }
+    // The directory connector is a service credential on its own surface:
+    // `/scim/*`, never the admin API. The admin token is deliberately not
+    // accepted there.
+    const scim = { authorization: `Bearer ${SCIM_TOKEN}`, 'content-type': 'application/json' }
 
     // The SCIM client mirrors the Keycloak group; its org/department are what
     // the chain will carry.
-    const groupResponse = await fetch(`${control!.base}/admin/api/admin/scim/Groups`, {
+    const groupResponse = await fetch(`${control!.base}/scim/Groups`, {
       method: 'POST',
-      headers: admin,
+      headers: scim,
       body: JSON.stringify({
         displayName: 'platform',
         org: 'acme',
@@ -471,18 +484,18 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
         externalId: provisioning.groupId,
       }),
     })
-    expect(groupResponse.status).toBe(200)
+    expect(groupResponse.status).toBe(201)
     const group = await groupResponse.json() as { id: string }
 
     // A provisioned user with no organization and no group. The IdP's own
     // claims carry `org=acme`, so without SCIM this sign-in would succeed —
     // provisioning is authoritative, and an incomplete mapping is a deny.
-    const created = await fetch(`${control!.base}/admin/api/admin/scim/Users`, {
+    const created = await fetch(`${control!.base}/scim/Users`, {
       method: 'POST',
-      headers: admin,
+      headers: scim,
       body: JSON.stringify({ userName: USERNAME, externalId: provisioning.userId }),
     })
-    expect(created.status).toBe(200)
+    expect(created.status).toBe(201)
     const user = await created.json() as { id: string }
 
     const denied = await sessionFor(USERNAME)
@@ -491,20 +504,20 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
 
     // Re-provision with the group: the group's org and department become the
     // chain, and the session carries the human the IdP authenticated.
-    expect((await fetch(`${control!.base}/admin/api/admin/scim/Users/${user.id}`, {
+    expect((await fetch(`${control!.base}/scim/Users/${user.id}`, {
       method: 'DELETE',
-      headers: admin,
-    })).status).toBe(200)
-    const joined = await fetch(`${control!.base}/admin/api/admin/scim/Users`, {
+      headers: scim,
+    })).status).toBe(204)
+    const joined = await fetch(`${control!.base}/scim/Users`, {
       method: 'POST',
-      headers: admin,
+      headers: scim,
       body: JSON.stringify({
         userName: USERNAME,
         externalId: provisioning.userId,
         groups: [{ value: group.id }],
       }),
     })
-    expect(joined.status).toBe(200)
+    expect(joined.status).toBe(201)
 
     const allowed = await sessionFor(USERNAME)
     expect(allowed.status).toBe(200)
