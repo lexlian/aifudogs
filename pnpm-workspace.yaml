@@ -22,6 +22,17 @@ overrides:
   '@deepseek-ai/cordis': 'link:vendor/cordis'
   '@deepseek-ai/cosmokit': 'link:vendor/cosmokit'
   '@deepseek-ai/schemastery': 'link:vendor/schemastery'
+  # 2026-12-01 OSV findings in transitive dependencies. The selectors keep the
+  # patched releases scoped to the parents that request the affected ranges,
+  # so the old glob/minimatch consumers keep their compatible versions.
+  'cross-spawn': '7.1.0'
+  'casbin>csv-parse': '7.0.2'
+  'cacache>glob': '14.0.6'
+  'glob@>=9>minimatch': '11.0.5'
+  '@typescript-eslint/typescript-estree>minimatch': '11.0.5'
+  'casbin>minimatch': '11.0.5'
+  'exceljs>uuid': '11.1.1'
+  'zod': '4.6.6'
 
 peerDependencyRules:
   allowedVersions:
