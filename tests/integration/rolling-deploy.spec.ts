@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { initI18n } from '@aifudogs/gateway-i18n'
+import { sixKeyConfig, writeSixKeyConfig } from './helpers/config.ts'
 
 /**
  * A rolling deploy drops no in-flight request.
@@ -163,23 +164,29 @@ async function deployable(name: string): Promise<Deployment> {
     const port = await freePort()
     // D69/D70: the deployment config is YAML and names no models; the registry
     // beside it is the only place a model is defined.
-    const config = `host: 127.0.0.1
-port: ${port}
-dataDir: ${join(directory, instance)}
-ledger: ${join(directory, instance, 'usage.jsonl')}
-egress:
-  allowPrivate: true
-apiKeys:
-  - key: ${apiKey}
-    tenant: acme
-    principalId: developer
-    # A key's authority is its entitlement (v3 §3.1), and a direct ref is
-    # legal only while a virtual model declares its pair — hence the VM below.
-    models: [local/slow-chat]
-    operations: [chat:complete]
-`
+    const config = sixKeyConfig({
+      bootstrap: {
+        instanceId: `rolling-${instance}`,
+        host: '127.0.0.1',
+        port,
+        dataDir: join(directory, instance),
+        ledger: join(directory, instance, 'usage.jsonl'),
+        apiKeys: [{
+          key: apiKey,
+          tenant: 'acme',
+          principalId: 'developer',
+          // A key's authority is its entitlement (v3 §3.1), and a direct ref is
+          // legal only while a virtual model declares its pair — hence the VM below.
+          models: ['local/slow-chat'],
+          operations: ['chat:complete'],
+        }],
+      },
+      // The upstream is loopback, which the production-safe egress guard refuses.
+      deploymentConfig: { egress: { allowPrivate: true } },
+      accessPolicy: { authority: 'control-db', org: 'acme' },
+    })
     const path = join(directory, instance, 'gateway.config.yaml')
-    await writeFile(path, config)
+    await writeSixKeyConfig(path, config)
     await writeFile(join(directory, instance, 'registry.yaml'), `version: 1
 providers:
   - id: local

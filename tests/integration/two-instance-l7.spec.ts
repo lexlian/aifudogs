@@ -13,6 +13,7 @@ import { Redis } from 'ioredis'
 import { initI18n } from '@aifudogs/gateway-i18n'
 import { budgetKey, windowStart } from '@aifudogs/gateway-budget'
 import { ControlPlaneStore, SqliteDatabase } from '@aifudogs/gateway-control'
+import { sixKeyConfig, writeSixKeyConfig } from './helpers/config.ts'
 
 /**
  * Two data planes behind a real round-robin L7.
@@ -289,33 +290,36 @@ describe.skipIf(!enabled)('two instances behind a real round-robin L7', () => {
     const address = slow.address()
     const upstreamPort = typeof address === 'object' && address !== null ? address.port : 0
 
-    // D69/D70: YAML deployment config, models in the registry beside it.
-    const configFor = (port: number, name: string): string => `host: 127.0.0.1
-port: ${port}
-dataDir: ${join(directory, name)}
-ledger: ${join(directory, name, 'usage.jsonl')}
-egress:
-  allowPrivate: true
-apiKeys:
-  - key: ${apiKey}
-    tenant: ${orgId}
-    principalId: developer
-    budgetTag: batch
-    # A key's authority is its entitlement (v3 §3.1), and a direct ref is
-    # legal only while a virtual model declares its pair — hence the VM below.
-    models: [local/slow-chat]
-    operations: [chat:complete]
-state:
-  redis:
-    url: ${redisUrl}
-    prefix: ${prefix}
-budgets:
-  source: control-db
-  database: ${join(directory, 'control.sqlite')}
-  signerSecret: l7-secret
-  orgs: [${orgId}]
-  maxOutputTokens: 1024
-`
+    // D69/D70: YAML deployment config, models in the registry beside it. The
+    // budget snapshot is the one document both instances read; the counters
+    // they must share live in Redis by way of `bootstrap.state.redis`.
+    const configFor = (port: number, name: string): Record<string, unknown> => sixKeyConfig({
+      bootstrap: {
+        instanceId: `l7-${name}`,
+        host: '127.0.0.1',
+        port,
+        dataDir: join(directory, name),
+        ledger: join(directory, name, 'usage.jsonl'),
+        apiKeys: [{
+          key: apiKey,
+          tenant: orgId,
+          principalId: 'developer',
+          budgetTag: 'batch',
+          // A key's authority is its entitlement (v3 §3.1), and a direct ref is
+          // legal only while a virtual model declares its pair — hence the VM below.
+          models: ['local/slow-chat'],
+          operations: ['chat:complete'],
+        }],
+        state: { redis: { url: redisUrl, prefix } },
+      },
+      deploymentConfig: { egress: { allowPrivate: true } },
+      accessPolicy: { authority: 'control-db', org: orgId },
+      budget: {
+        source: 'control-db',
+        database: join(directory, 'control.sqlite'),
+        maxOutputTokens: 1024,
+      },
+    })
     const registryFor = (): string => `version: 1
 providers:
   - id: local
@@ -345,8 +349,8 @@ virtualModels:
     }
     const configA = join(directory, 'a', 'gateway.config.yaml')
     const configB = join(directory, 'b', 'gateway.config.yaml')
-    await writeFile(configA, configFor(portA, 'a'))
-    await writeFile(configB, configFor(portB, 'b'))
+    await writeSixKeyConfig(configA, configFor(portA, 'a'))
+    await writeSixKeyConfig(configB, configFor(portB, 'b'))
 
     const a = start('a', process.execPath, [mainPath, 'serve', '--only', 'data-plane', '--config', configA], directory)
     const b = start('b', process.execPath, [mainPath, 'serve', '--only', 'data-plane', '--config', configB], directory)
