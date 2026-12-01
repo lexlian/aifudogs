@@ -8,8 +8,8 @@ on:
 jobs:
   workspace:
     runs-on: ubuntu-latest
-    # The Redis contract and the two-instance statelessness suite run
-    # against a real server in CI, so they never silently skip there.
+    # The cache-store unit contract needs a real Redis here. The integration
+    # Redis contract and the two-instance statelessness suite moved to nightly.
     services:
       redis:
         image: redis:7-alpine
