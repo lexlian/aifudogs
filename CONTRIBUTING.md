@@ -17,12 +17,12 @@ commit looks like, and where to report what.
 | Tool | Version | Where it is pinned |
 |---|---|---|
 | Node.js | **≥ 24.9** | `package.json` → `engines.node` |
-| pnpm | **11.12.0** | `package.json` → `packageManager`, CI's `pnpm/action-setup` |
+| pnpm | **11.13.1** | `package.json` → `packageManager`, CI's `pnpm/action-setup` |
 | Bun | **1.4.4** | `.bun-version` (the script launcher) |
 
 ```bash
 node --version    # v24.9.0 or newer
-pnpm --version    # 11.12.0
+pnpm --version    # 11.13.1
 bun --version     # 1.4.4
 ```
 

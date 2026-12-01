@@ -8,7 +8,7 @@ WORKDIR /app
 # Node 25+ no longer ships Corepack; install the pinned pnpm with npm so the
 # image builds on both the current LTS and a future base-image bump. The pin
 # matches `packageManager` and pnpm/action-setup in CI.
-RUN npm install -g pnpm@11.12.0 --no-audit --no-fund
+RUN npm install -g pnpm@11.13.1 --no-audit --no-fund
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 COPY config/tsconfig.base.json config/gateway.config.yaml config/registry.yaml ./config/
 COPY config/container ./config/container
