@@ -17,6 +17,6 @@
   "files": ["lib", "src"],
   "dependencies": {
     "@aifudogs/gateway-core": "workspace:*",
-    "@pydantic/genai-prices": "0.2.3"
+    "@pydantic/genai-prices": "0.2.5"
   }
 }

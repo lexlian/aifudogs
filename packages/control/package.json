@@ -32,7 +32,7 @@
     "@aifudogs/gateway-identity": "workspace:*",
     "@aifudogs/gateway-plugin": "workspace:*",
     "@aifudogs/gateway-policy": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1",
-    "openid-client": "^6.8.9"
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
+    "openid-client": "^6.9.1"
   }
 }

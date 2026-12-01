@@ -130,8 +130,8 @@
     "@aifudogs/gateway-registry": "workspace:*",
     "@aifudogs/gateway-routing": "workspace:*",
     "@cyclonedx/cyclonedx-npm": "^7.0.0",
-    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.20.1",
     "@typescript-eslint/parser": "^8.72.2",
@@ -140,9 +140,9 @@
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "ioredis": "^5.8.1",
+    "ioredis": "^6.1.0",
     "ioredis-mock": "^8.13.1",
-    "jose": "^6.2.17",
+    "jose": "^6.2.18",
     "llmsim": "0.9.0",
     "node-gyp": "^11.5.0",
     "oxlint": "1.81.0",
@@ -155,6 +155,6 @@
     "@aifudogs/gateway-core": "workspace:*",
     "@aifudogs/gateway-plugin": "workspace:*",
     "@deepseek-ai/cordis": "link:vendor/cordis",
-    "@deepseek-ai/dsh-scope": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-scope": "0.2.2-rc.5"
   }
 }

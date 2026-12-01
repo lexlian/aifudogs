@@ -26,7 +26,7 @@
     "@aifudogs/gateway-core": "workspace:*",
     "@aifudogs/gateway-plugin": "workspace:*",
     "@aifudogs/gateway-registry": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5"
   },
   "devDependencies": {
     "@aifudogs/gateway-first-party-plugins": "workspace:*"

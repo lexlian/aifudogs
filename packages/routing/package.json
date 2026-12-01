@@ -22,6 +22,6 @@
     "@aifudogs/gateway-core": "workspace:*",
     "@aifudogs/gateway-provider": "workspace:*",
     "@aifudogs/gateway-registry": "workspace:*",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5"
   }
 }
