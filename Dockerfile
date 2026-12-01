@@ -5,7 +5,10 @@
 
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
-RUN corepack enable && corepack prepare pnpm@11.12.0 --activate
+# Node 25+ no longer ships Corepack; install the pinned pnpm with npm so the
+# image builds on both the current LTS and a future base-image bump. The pin
+# matches `packageManager` and pnpm/action-setup in CI.
+RUN npm install -g pnpm@11.12.0 --no-audit --no-fund
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 COPY config/tsconfig.base.json config/gateway.config.yaml config/registry.yaml ./config/
 COPY config/container ./config/container
@@ -15,9 +18,11 @@ COPY vendor ./vendor
 COPY scripts ./scripts
 COPY LICENSE NOTICE ./
 RUN pnpm install --frozen-lockfile
-# Both scripts are plain Node/pnpm entry points; no extra runtime is needed.
-RUN pnpm run build:console
-RUN pnpm run build:standalone
+# `run build` is `tsc -b` plus the SPA, and the TypeScript emit has to happen
+# first: every workspace package resolves through its `exports`, which point at
+# `lib/`, so esbuild cannot produce the single file before the emit. Both steps
+# are plain Node/pnpm entry points; no extra runtime is needed.
+RUN pnpm run build && pnpm run build:standalone
 
 FROM node:24-bookworm-slim
 WORKDIR /app

@@ -6,3 +6,12 @@ data
 console-screenshot.png
 .env.secrets
 config/local/
+# Build artefacts are produced inside the image. Excluding them keeps a local
+# `docker build` identical to a fresh checkout: a stale lib/ or tsbuildinfo
+# would satisfy `tsc -b` without emitting, and the bundle step would then fail
+# on a module the image never built.
+packages/*/lib
+packages/*/*.tsbuildinfo
+packages/console-app/dist
+vendor/*/lib
+vendor/*/*.tsbuildinfo
