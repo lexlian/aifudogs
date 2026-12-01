@@ -24,12 +24,6 @@ jobs:
       REDIS_URL: redis://127.0.0.1:6379
     steps:
       - uses: actions/checkout@v7
-        with:
-          # `verify:coverage-diff` diffs against the PR's base branch, and the
-          # default shallow single-commit fetch has no `origin/main` to diff
-          # against — the gate would fail for lack of a ref rather than for a
-          # coverage hole. Full history is the cheap fix.
-          fetch-depth: 0
       - uses: pnpm/action-setup@v6
         with:
           version: 11.13.1
@@ -52,15 +46,9 @@ jobs:
       # One command must produce a working single-file gateway.
       - run: bun run build:standalone
       - run: ./dist/aifudogs --version
-      - run: AIFUDOGS_REQUIRE_NATIVE=1 bun run test
-      # The coverage ratchet and the patch gate.
-      # The suite runs a second time under instrumentation on purpose — it is
-      # the only way the numbers and the tests come from the same tree — and
-      # `verify:coverage` refuses to read a report it did not just produce.
-      - name: Coverage ratchet + diff coverage
-        env:
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-        run: AIFUDOGS_REQUIRE_NATIVE=1 bun run verify:coverage && bun run verify:coverage-diff
+      # Push/PR CI owns the fast lanes. The integration lane, the full suite,
+      # the coverage ratchet/diff and the Keycloak round trip run in nightly.
+      - run: AIFUDOGS_REQUIRE_NATIVE=1 bun run test:unit
       # The requirement/risk coverage gates. The
       # manifest registers every obligation and every skip; an unregistered or
       # expired skip fails the build.
@@ -71,24 +59,8 @@ jobs:
       - run: bun run verify:reachability
       # The relative test-lane budget stays out of push/PR CI: it runs the
       # whole fast-lane scope twice (normal and --isolate) and costs ~7 min on
-      # a shared runner without gating correctness. `bun run test` owns that,
-      # and the budget remains available as `bun run verify:test-lane-budget`.
-      # Evidence stays available when the gate fails; that is when it is read.
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: coverage
-          path: coverage/
-          retention-days: 7
-      # The live IdP round trip against a pinned Keycloak.
-      # The suite starts its own container, so this is one command and no
-      # service row. `ubuntu-latest` has Docker, so this is the **container
-      # path** (ko2.5): a missing runtime fails the step rather than skipping.
-      # The SCIM provisioning round trip runs in the same suite against the
-      # same server and control plane.
-      - name: Keycloak IdP + SCIM round trip
-        timeout-minutes: 20
-        run: AIFUDOGS_IDP_E2E=1 bun run test:idp
+      # a shared runner without gating correctness. It remains available as
+      # `bun run verify:test-lane-budget`.
       - run: bun run lint
       - run: bun run verify:all
       # An SBOM artefact and an OSV vulnerability scan on every build.

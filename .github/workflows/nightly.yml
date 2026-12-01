@@ -1,10 +1,11 @@
 name: nightly
 
 # The deferred suites the push/PR job cannot carry (aifudogs-brf.2): the
-# statelessness and rolling-deploy evidence behind a real nginx, and the
-# console suite in a real headless Chrome. Every prerequisite is probed up
-# front and a missing one fails the job — these suites never silently skip
-# here (AP8).
+# integration lane of `bun run test`, the instrumented suite with its coverage
+# ratchet/diff gates, the live Keycloak/SCIM round trip, the statelessness and
+# rolling-deploy evidence behind a real nginx, and the console suite in a real
+# headless Chrome. Every prerequisite is probed up front and a missing one
+# fails the job — these suites never silently skip here (AP8).
 
 on:
   schedule:
@@ -26,15 +27,18 @@ jobs:
           --health-retries 10
     env:
       REDIS_URL: redis://127.0.0.1:6379
-      AIFUDOGS_L7_E2E: '1'
-      # The headless-console suite is opt-in so a push/PR run stays fast even
-      # where Chrome is installed; the nightly job is where it runs.
-      AIFUDOGS_CONSOLE_E2E: '1'
-      # Explicit paths so a PATH surprise cannot silently skip a suite.
+      # Explicit paths so a PATH surprise cannot silently skip a suite. The
+      # opt-in flags are set on the individual E2E steps, so the full suite and
+      # the coverage run below see the same environment as a local `bun run test`.
       AIFUDOGS_NGINX: /usr/sbin/nginx
       AIFUDOGS_CHROME: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v7
+        with:
+          # `verify:coverage-diff` diffs against a base ref. A shallow
+          # single-commit fetch has no origin/main and would fail for lack of
+          # a ref rather than for a coverage hole.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
         with:
           version: 11.13.1
@@ -48,6 +52,9 @@ jobs:
       - name: Install nginx and redis-cli
         run: sudo apt-get update && sudo apt-get install -y nginx redis-tools
       - run: pnpm install --frozen-lockfile
+      # The full suite and the coverage rerun both require the native scanner:
+      # without the binding AIFUDOGS_REQUIRE_NATIVE=1 must fail, not fall back.
+      - run: bun run build:native
       # The browser suite serves the built console.
       - run: bun run build
       # Fail loudly when any prerequisite is missing — a job that skips is a
@@ -59,7 +66,41 @@ jobs:
           redis-cli -h 127.0.0.1 -p 6379 ping
           test -x /usr/bin/google-chrome
           test -f packages/console-app/dist/index.html
+      # Push/PR CI runs only the fast lanes. Nightly owns the integration lane
+      # and the full suite, with the native scanner required.
+      - name: Full suite — integration lane included
+        run: AIFUDOGS_REQUIRE_NATIVE=1 bun run test
+      # The coverage ratchet and the patch gate. The suite runs a second time
+      # under instrumentation on purpose — it is the only way the numbers and
+      # the tests come from the same tree — and `verify:coverage` refuses to
+      # read a report it did not just produce.
+      - name: Coverage ratchet + diff coverage
+        run: AIFUDOGS_REQUIRE_NATIVE=1 bun run verify:coverage && bun run verify:coverage-diff
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+      # The live IdP round trip against a pinned Keycloak.
+      # The suite starts its own container, so this is one command and no
+      # service row. `ubuntu-latest` has Docker, so this is the **container
+      # path** (ko2.5): a missing runtime fails the step rather than skipping.
+      # The SCIM provisioning round trip runs in the same suite against the
+      # same server and control plane.
+      - name: Keycloak IdP + SCIM round trip
+        timeout-minutes: 20
+        env:
+          AIFUDOGS_IDP_E2E: '1'
+        run: bun run test:idp
+      # The opt-in flags are step-local so the full suite and the coverage run
+      # above stay comparable to a local `bun run test` (AP8: no silent skips
+      # here — these two steps fail loudly if a prerequisite is missing).
       - name: nginx L7 — statelessness and rolling deploy
+        env:
+          AIFUDOGS_L7_E2E: '1'
         run: pnpm exec vitest run tests/integration/two-instance-l7.spec.ts tests/integration/rolling-deploy.spec.ts
       - name: console in headless Chrome
+        env:
+          AIFUDOGS_CONSOLE_E2E: '1'
         run: pnpm exec vitest run tests/integration/console-browser.spec.ts

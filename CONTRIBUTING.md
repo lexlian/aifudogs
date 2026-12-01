@@ -39,7 +39,10 @@ bun run test          # vitest — unit, carriers and integration lanes
 ```
 
 `bun run test:unit` is the sub-10-second loop for a change that does not
-cross a seam. `bun run test` is the one that counts.
+cross a seam. `bun run test` is the full gate. Push/PR CI runs only the
+carrier and unit lanes (`bun run test:unit`); the integration lane, the full
+suite, the coverage ratchet/diff and the live Keycloak round trip run in the
+nightly workflow.
 
 Optional, for the native scanner:
 
@@ -47,9 +50,9 @@ Optional, for the native scanner:
 bun run build:native   # node-gyp; the pure-JS scanner is the fallback
 ```
 
-CI builds the native binding and sets `AIFUDOGS_REQUIRE_NATIVE=1`, so a build
-that produced no binding fails there instead of quietly falling back. Run it
-locally too if you touch `packages/native-sse`.
+CI and nightly build the native binding and set `AIFUDOGS_REQUIRE_NATIVE=1`,
+so a build that produced no binding fails there instead of quietly falling
+back. Run it locally too if you touch `packages/native-sse`.
 
 ### A note on `dataDir`
 
@@ -106,6 +109,9 @@ Other gates worth knowing:
 | `bun run gen:notice` | Regenerates `NOTICE` after a dependency or vendor change |
 | `bun run gen:sbom` | Regenerates the SBOM after a production-closure change |
 | `bun run rescope:vendor:check` | The vendored tree is still in sync |
+
+The two coverage gates above and their coverage artefact are nightly gates;
+push/PR CI keeps only the static manifest, skip and reachability gates.
 
 ## 4. The commit convention
 

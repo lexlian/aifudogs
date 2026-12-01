@@ -745,7 +745,9 @@ As of 2026-12-01, `bun run test` runs 7,206 cases across 604 spec files
 (7,020 passed / 186 skipped) without a local model server (the older 8,178 /
 553, 354 / 360-with-oMLX and 4,904 / 442 counts are stale);
 `AIFUDOGS_REQUIRE_NATIVE=1` makes the native-binding suite fail rather than fall
-back. CI runs a real Redis service, so the state contract and the two-instance
+back. Push/PR CI runs only the carrier and unit lanes; the integration lane, the
+full suite and the coverage ratchet/diff gates run in the nightly workflow.
+Nightly runs a real Redis service, so the state contract and the two-instance
 statelessness suite never skip there.
 
 ### Redis testing
