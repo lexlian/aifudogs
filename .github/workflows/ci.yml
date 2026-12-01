@@ -23,17 +23,17 @@ jobs:
     env:
       REDIS_URL: redis://127.0.0.1:6379
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # `verify:coverage-diff` diffs against the PR's base branch, and the
           # default shallow single-commit fetch has no `origin/main` to diff
           # against — the gate would fail for lack of a ref rather than for a
           # coverage hole. Full history is the cheap fix.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 11.12.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: pnpm
@@ -74,7 +74,7 @@ jobs:
       # a shared runner without gating correctness. `bun run test` owns that,
       # and the budget remains available as `bun run verify:test-lane-budget`.
       # Evidence stays available when the gate fails; that is when it is read.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
@@ -93,7 +93,7 @@ jobs:
       - run: bun run verify:all
       # An SBOM artefact and an OSV vulnerability scan on every build.
       - run: bun run gen:sbom
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: dist/sbom.cdx.json
@@ -107,7 +107,7 @@ jobs:
   container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The one-command container path. The smoke test starts the
       # gateway, waits for /healthz, checks the console, then stops it.
       - run: docker build -t aifudogs:ci .
