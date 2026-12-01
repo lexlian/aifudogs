@@ -143,10 +143,17 @@ export async function connect(debugPort: number): Promise<Browser> {
     if (message.error !== undefined) return undefined
     const result = message.result as {
       result?: { value?: T }
-      exceptionDetails?: { text?: string }
+      exceptionDetails?: { text?: string; exception?: { description?: string } }
     } | undefined
     if (result?.exceptionDetails !== undefined) {
-      throw new Error(result.exceptionDetails.text ?? 'the page expression threw')
+      // CDP's `text` is often just "Uncaught"; the thrown message lives in
+      // `exception.description`, and without it a failed page expression
+      // says nothing about what the page actually complained about.
+      throw new Error(
+        result.exceptionDetails.exception?.description
+        ?? result.exceptionDetails.text
+        ?? 'the page expression threw',
+      )
     }
     return result?.result?.value
   }

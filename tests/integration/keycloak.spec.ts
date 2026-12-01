@@ -585,14 +585,22 @@ describe.skipIf(!enabled)('the live Keycloak round trip', () => {
         'the sign-in card',
       )
 
-      // 2. SSO hands the browser to Keycloak.
-      await browser.evaluate(`(() => {
-        const button = [...document.querySelectorAll('button')]
-          .find(candidate => (candidate.textContent ?? '').includes('Sign in with SSO'))
-        if (button === undefined) throw new Error('the sign-in card has no SSO button')
-        button.click()
-        return true
-      })()`)
+      // 2. SSO hands the browser to Keycloak. The card first renders in its
+      //    boot state while the admin session is read; the SSO button only
+      //    appears once `/admin/oidc/status` says a client is configured.
+      //    Polling for the button keeps a slow status response from looking
+      //    like a missing IdP (it is also why asserting on the card alone is
+      //    not enough here).
+      await until(
+        () => browser.evaluate<boolean>(`(() => {
+          const button = [...document.querySelectorAll('button')]
+            .find(candidate => (candidate.textContent ?? '').includes('Sign in with SSO'))
+          if (!(button instanceof HTMLButtonElement) || button.disabled) return undefined
+          button.click()
+          return true
+        })()`),
+        'the SSO button',
+      )
       await until(async () => {
         const href = await browser.href()
         return href !== undefined && href.includes(`${keycloak}/realms/`) ? href : undefined
