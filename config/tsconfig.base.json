@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": "..",
     "ignoreDeprecations": "6.0",
     "target": "es2024",
     "lib": [
@@ -30,94 +29,94 @@
     ],
     "paths": {
       "@aifudogs/cordis": [
-        "./vendor/cordis/src/index.ts"
+        "../vendor/cordis/src/index.ts"
       ],
       "@aifudogs/cosmokit": [
-        "./vendor/cosmokit/src/index.ts"
+        "../vendor/cosmokit/src/index.ts"
       ],
       "@aifudogs/schemastery": [
-        "./vendor/schemastery/src/index.ts"
+        "../vendor/schemastery/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-loader": [
-        "./vendor/loader/src/index.ts"
+        "../vendor/loader/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-include": [
-        "./vendor/include/src/index.ts"
+        "../vendor/include/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-group": [
-        "./vendor/group/src/index.ts"
+        "../vendor/group/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-timer": [
-        "./vendor/timer/src/index.ts"
+        "../vendor/timer/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-hmr": [
-        "./vendor/hmr/src/index.ts"
+        "../vendor/hmr/src/index.ts"
       ],
       "@aifudogs/cordis-plugin-logger-console": [
-        "./vendor/logger-console/src/index.ts"
+        "../vendor/logger-console/src/index.ts"
       ],
       "@deepseek-ai/cordis": [
-        "./vendor/cordis/src/index.ts"
+        "../vendor/cordis/src/index.ts"
       ],
       "@aifudogs/gateway-core": [
-        "./packages/core/src/index.ts"
+        "../packages/core/src/index.ts"
       ],
       "@aifudogs/gateway-plugin": [
-        "./packages/plugin/src/index.ts"
+        "../packages/plugin/src/index.ts"
       ],
       "@aifudogs/gateway-plugin/sdk": [
-        "./packages/plugin/src/sdk.ts"
+        "../packages/plugin/src/sdk.ts"
       ],
       "@aifudogs/gateway-http": [
-        "./packages/http/src/index.ts"
+        "../packages/http/src/index.ts"
       ],
       "@aifudogs/gateway-provider": [
-        "./packages/provider/src/index.ts"
+        "../packages/provider/src/index.ts"
       ],
       "@aifudogs/gateway-registry": [
-        "./packages/registry/src/index.ts"
+        "../packages/registry/src/index.ts"
       ],
       "@aifudogs/gateway-routing": [
-        "./packages/routing/src/index.ts"
+        "../packages/routing/src/index.ts"
       ],
       "@aifudogs/gateway-llm-adapter": [
-        "./packages/llm-adapter/src/index.ts"
+        "../packages/llm-adapter/src/index.ts"
       ],
       "@aifudogs/gateway-identity": [
-        "./packages/identity/src/index.ts"
+        "../packages/identity/src/index.ts"
       ],
       "@aifudogs/gateway-accounting": [
-        "./packages/accounting/src/index.ts"
+        "../packages/accounting/src/index.ts"
       ],
       "@aifudogs/gateway-cache": [
-        "./packages/cache/src/index.ts"
+        "../packages/cache/src/index.ts"
       ],
       "@aifudogs/gateway-compression": [
-        "./packages/compression/src/index.ts"
+        "../packages/compression/src/index.ts"
       ],
       "@aifudogs/gateway-tokenizer": [
-        "./packages/tokenizer/src/index.ts"
+        "../packages/tokenizer/src/index.ts"
       ],
       "@aifudogs/gateway-cli": [
-        "./packages/cli/src/main.ts"
+        "../packages/cli/src/main.ts"
       ],
       "@aifudogs/gateway-i18n/sync": [
-        "./packages/i18n/src/sync.ts"
+        "../packages/i18n/src/sync.ts"
       ],
       "@aifudogs/gateway-i18n": [
-        "./packages/i18n/src/index.ts"
+        "../packages/i18n/src/index.ts"
       ],
       "@aifudogs/gateway-policy": [
-        "./packages/policy/src/index.ts"
+        "../packages/policy/src/index.ts"
       ],
       "@aifudogs/gateway-control": [
-        "./packages/control/src/index.ts"
+        "../packages/control/src/index.ts"
       ],
       "@aifudogs/gateway-audit": [
-        "./packages/audit/src/index.ts"
+        "../packages/audit/src/index.ts"
       ],
       "@aifudogs/gateway-distribution": [
-        "./packages/distribution/src/index.ts"
+        "../packages/distribution/src/index.ts"
       ]
     }
   }
