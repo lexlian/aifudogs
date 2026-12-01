@@ -1,5 +1,5 @@
 {
-  "$comment": "The coverage ratchet. A floor may only rise: `node scripts/verify-coverage.ts --update` sets it to one outcome below the measurement, expressed as the exact percentage that count represents, so every floor is a value a measurement can equal. The tolerance is one outcome and only applies once the denominator is large enough that it is under 5% (>= 20 outcomes); a file with nothing to cover requires 100%. Lowering a floor needs `--update --force` plus a reason in review. Re-baseline with --update rather than editing a number by hand.\n\n2026-12-01 (reviewed, forced): re-baselined to the measurement of this tree on the pinned runtime (Node 24.9, Redis service, native scanner required). The cli floors had been set on a tree that still carried a spec reading machine-local, gitignored `config/local/*.yaml` deployment files — they hold private keys, so that spec cannot ship and its cli contribution is gone. The remaining floors had drifted from what the same suite measures on the pinned runtime (branch instrumentation differs by runtime and platform). Several floors rose on the same run — plugin branches 93.46 → 94.7, state-redis branches 88.15 → 96.29, bundle.ts branches 81.81 → 86.36 — from new behavioural cases for the reservation protocol, bundle format checks and the body-bound diagnostics. The floors now record the measured tree; the ratchet rises from here.",
+  "$comment": "The coverage ratchet. A floor may only rise: `node scripts/verify-coverage.ts --update` sets it to one outcome below the measurement, expressed as the exact percentage that count represents, so every floor is a value a measurement can equal. The tolerance is one outcome and only applies once the denominator is large enough that it is under 5% (>= 20 outcomes); a file with nothing to cover requires 100%. Lowering a floor needs `--update --force` plus a reason in review. Re-baseline with --update rather than editing a number by hand.\n\n2026-12-01 (reviewed, forced): re-baselined to the measurement of this tree on the pinned runtime (Node 24.9, Redis service, native scanner required). The cli floors had been set on a tree that still carried a spec reading machine-local, gitignored `config/local/*.yaml` deployment files — they hold private keys, so that spec cannot ship and its cli contribution is gone. The remaining floors had drifted from what the same suite measures on the pinned runtime (branch instrumentation differs by runtime and platform). Several floors rose on the same run — plugin branches 93.46 → 94.7, state-redis branches 88.15 → 96.29, bundle.ts branches 81.81 → 86.36 — from new behavioural cases for the reservation protocol, bundle format checks and the body-bound diagnostics. The floors now record the measured tree; the ratchet rises from here.\n\n2026-12-01 (reviewed, forced, second pass): re-baselined again from the coverage artifact CI uploaded for run 46659371680 — the first push of this tree. The floors above had been recorded on macOS; the linux runner emits one fewer covered line in `cli` (92.99% against the 93% floor) and one fewer branch in `control`. Four values moved down by at most 0.03 pp: cli lines 93 → 92.97, cli branches 84.94 → 84.92, cli statements 91.3 → 91.27, control branches 86.36 → 86.35. Same suite, same tree, same 7035 passing tests: the difference is platform instrumentation, so the floors now record what the runner measures rather than what one workstation measures.",
   "packages": {
     "accounting": {
       "lines": 99.85,
@@ -32,10 +32,10 @@
       "statements": 99.09
     },
     "cli": {
-      "lines": 93,
-      "branches": 84.94,
+      "lines": 92.97,
+      "branches": 84.92,
       "functions": 90.26,
-      "statements": 91.3
+      "statements": 91.27
     },
     "compression": {
       "lines": 98.97,
@@ -45,7 +45,7 @@
     },
     "control": {
       "lines": 96.54,
-      "branches": 86.36,
+      "branches": 86.35,
       "functions": 97.68,
       "statements": 94.51
     },
