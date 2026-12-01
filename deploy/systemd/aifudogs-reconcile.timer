@@ -1,0 +1,16 @@
+# Run on the 3rd at 04:00 and once more a week later: a provider that re-issues
+# a corrected invoice is picked up without a second action, and because the run
+# key includes the invoice lines, the re-issue is a new run rather than a
+# silent rewrite of the first.
+[Unit]
+Description=Daily invoice reconciliation for month N-1
+
+[Timer]
+OnCalendar=*-*-03 04:00:00
+OnCalendar=*-*-10 04:00:00
+Persistent=true
+RandomizedDelaySec=300
+Unit=aifudogs-reconcile.service
+
+[Install]
+WantedBy=timers.target

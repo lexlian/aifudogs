@@ -1,0 +1,62 @@
+{
+  "entries": [
+    {
+      "id": "control-port",
+      "pattern": "(?<!\\d)9080(?!\\d)",
+      "mode": "regex",
+      "scope": ["packages/cli/src/**/*.ts"],
+      "allow": ["packages/cli/src/control.ts"],
+      "owner": "packages/cli/src/control.ts",
+      "reason": "9080 is the one default control port; copied literals made fixtures collide with a developer console (EADDRINUSE).",
+      "strict": true
+    },
+    {
+      "id": "control-db-file",
+      "pattern": "control.sqlite",
+      "mode": "literal",
+      "scope": ["packages/cli/src/**/*.ts"],
+      "allow": ["packages/cli/src/config.ts"],
+      "owner": "packages/cli/src/config.ts",
+      "reason": "the control DB filename has one home (CONTROL_DATABASE_FILENAME); a duplicate opens a different DB than the running plane.",
+      "strict": true
+    },
+    {
+      "id": "scope-root",
+      "pattern": "['\"`]org\\/['\"`]|`org\\/\\$\\{`",
+      "mode": "regex",
+      "scope": ["packages/*/src/**/*.ts"],
+      "allow": ["packages/core/src/org.ts"],
+      "owner": "packages/core/src/org.ts",
+      "reason": "the legacy org/ scope-root literal lives only in core/src/org.ts (LEGACY_SCOPE_ROOT); a second renderer silently moves a grant's subtree.",
+      "strict": true
+    },
+    {
+      "id": "hot-path-console-log",
+      "pattern": "console.log",
+      "mode": "literal",
+      "scope": [
+        "packages/http/src/routes/chat.ts",
+        "packages/http/src/routes/messages.ts",
+        "packages/plugin/src/runtime.ts"
+      ],
+      "allow": [],
+      "owner": null,
+      "reason": "AGENTS.md R11: no console.log on the hot path; a pure prohibition with no owning occurrence.",
+      "strict": true
+    },
+    {
+      "id": "diagnostic-json-console",
+      "pattern": "console\\.(?:error|log)\\(JSON\\.stringify\\(\\{",
+      "mode": "regex",
+      "scope": [
+        "packages/cli/src/serve.ts",
+        "packages/cli/src/control.ts",
+        "packages/cli/src/guardrail-compose.ts"
+      ],
+      "allow": [],
+      "owner": null,
+      "reason": "structured-logging-design.md §15: every long-running CLI diagnostic goes through the facade; a bare console line bypasses redaction, bounds, the file mirror and drop metrics.",
+      "strict": true
+    }
+  ]
+}

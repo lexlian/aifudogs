@@ -1,0 +1,24 @@
+{
+  "extends": "../../config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../plugin"
+    },
+    {
+      "path": "../policy"
+    },
+    {
+      "path": "../identity"
+    }
+  ]
+}

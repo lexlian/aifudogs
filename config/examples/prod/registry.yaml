@@ -1,0 +1,107 @@
+# Example model registry — prod.
+#
+# Two providers so a model has a failover target. Every value is a
+# placeholder: the `*.example.com` hosts are reserved and the
+# `EXAMPLE_*_API_KEY` names are environment-variable names, never secrets.
+#
+# Replace both provider endpoints, their credential references and the target
+# model ids with your own. Keep `providers:` on a virtual-model entry when the
+# failover order must be explicit; a named provider must be a target of that
+# model.
+version: 1
+
+providers:
+  - id: example-primary
+    protocol: openai
+    baseUrl: https://api-primary.example.com/v1
+    credentialRef: EXAMPLE_PRIMARY_API_KEY
+    region: us-east-1
+
+  - id: example-secondary
+    protocol: openai
+    baseUrl: https://api-secondary.example.com/v1
+    credentialRef: EXAMPLE_SECONDARY_API_KEY
+    region: us-west-2
+
+models:
+  - id: example-chat
+    canonicalId: example/chat
+    capabilities:
+      - chat
+      - tools
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: USD
+      inputPer1k: 0.0025
+      outputPer1k: 0.01
+      cacheWritePer1k: 0.003125
+      cacheReadPer1k: 0.00125
+    targets:
+      # Higher weight is preferred; the second target is the failover.
+      - provider: example-primary
+        model: example-chat-2026-01-01
+        weight: 2
+      - provider: example-secondary
+        model: example-chat-2026-01-01
+        weight: 1
+
+  - id: example-chat-fast
+    canonicalId: example/chat-fast
+    capabilities:
+      - chat
+    tiers:
+      - fast
+    priceSource: registry
+    pricing:
+      currency: USD
+      inputPer1k: 0.00015
+      outputPer1k: 0.0006
+      cacheWritePer1k: 0.0001875
+      cacheReadPer1k: 0.000015
+    targets:
+      - provider: example-primary
+        model: example-chat-fast-2026-01-01
+        weight: 2
+      - provider: example-secondary
+        model: example-chat-fast-2026-01-01
+        weight: 1
+
+  - id: example-embed
+    canonicalId: example/embed
+    capabilities:
+      - embedding
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: USD
+      inputPer1k: 0.00002
+      outputPer1k: 0
+    targets:
+      - provider: example-primary
+        model: example-embed-2026-01-01
+        weight: 2
+      - provider: example-secondary
+        model: example-embed-2026-01-01
+        weight: 1
+
+virtualModels:
+  - id: v_chat
+    # Stable starting model; failover still walks the provider order below.
+    upstreamRouting:
+      strategy: disabled
+    # One request walks at most two provider pairs.
+    maxAttempts: 2
+    models:
+      - model: example-chat
+        providers: [example-primary, example-secondary]
+      - model: example-chat-fast
+        providers: [example-primary, example-secondary]
+
+  - id: v_embed
+    maxAttempts: 2
+    models:
+      - model: example-embed
+        providers: [example-primary, example-secondary]

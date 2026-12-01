@@ -1,0 +1,11 @@
+{
+  "provider": "mock",
+  "period": "2026-10",
+  "currency": "USD",
+  "note": "The same October 2026 month against a provider invoice that under-bills the chat SKU by 8%: the month does not reconcile, so the run freezes the organization's price writes. Used by tests/integration/reconcile.spec.ts.",
+  "lines": [
+    { "skuId": "mock:mock-chat:-:-:text", "costMicros": 1000000 },
+    { "skuId": "mock:mock-mini:-:-:text", "costMicros": 120000 },
+    { "skuId": "mock:mock-embed:-:-:text", "costMicros": 15060 }
+  ]
+}

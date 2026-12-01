@@ -1,0 +1,54 @@
+{
+  "name": "@aifudogs/cordis",
+  "description": "Meta-Framework for Modern JavaScript Applications",
+  "version": "4.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "directory": "vendor/cordis"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "bin": "bin.js",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/index.d.ts",
+    "lib/index.d.ts.map",
+    "lib/**/*.js",
+    "lib/**/*.d.ts",
+    "lib/**/*.d.ts.map",
+    "bin.js",
+    "src"
+  ],
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@aifudogs/cordis-plugin-include": "workspace:~",
+    "@aifudogs/cordis-plugin-loader": "workspace:~"
+  },
+  "peerDependenciesMeta": {
+    "@aifudogs/cordis-plugin-include": {
+      "optional": true
+    },
+    "@aifudogs/cordis-plugin-loader": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@standard-schema/spec": "^1.1.0",
+    "@aifudogs/cosmokit": "workspace:~"
+  }
+}

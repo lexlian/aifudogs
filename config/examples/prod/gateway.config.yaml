@@ -1,0 +1,133 @@
+# Example production deployment (bundle mode).
+#
+# A production shape: strict version mode (required in prod), two-person
+# approval, a non-loopback listener, and its own ports, data directory, audit
+# chain and trust roots. This is a template, not a credential set: see the dev
+# example and ../README.md for the placeholders to replace.
+#
+# Generate the Ed25519 trust roots first (see ../README.md), then from the
+# repository root:
+#
+#   export AIFUDOGS_CONTROL_ADMIN_KEY="<admin credential>"
+#   export EXAMPLE_PRIMARY_API_KEY="<primary provider key>"
+#   export EXAMPLE_SECONDARY_API_KEY="<secondary provider key>"
+#   node packages/cli/bin/aifudogs.mjs \
+#     serve --config config/examples/prod/gateway.config.yaml
+#
+# `dataDir` resolves against the current working directory, not this file.
+# The signing key must already exist: prod never generates one.
+
+bootstrap:
+  version: 0.0.1
+  # `prod` never auto-signs; versions are imported, validated and activated.
+  deployEnv: prod
+  instanceId: example-prod-data-plane
+  host: 0.0.0.0
+  port: 8082
+  dataDir: ./data/examples/prod
+  timezone: UTC
+  currency: USD
+
+  controlPlane:
+    port: 9082
+    config:
+      signingKey: config/examples/keys/prod/config-bundle-signing.pem
+      kid: config-bundle-prod
+      # Two distinct approvers are required for an activation.
+      approvals: two
+      publicKeys:
+        config-bundle-prod: config/examples/keys/prod/config-bundle-public.pem
+
+  gatewayBundle:
+    # prod locks this on; a file value of false is a startup refusal.
+    strictVersionMode: true
+    url: http://127.0.0.1:9082/admin/gateway-bundle/stream
+    tokenEnv: AIFUDOGS_CONTROL_ADMIN_KEY
+    cachePath: data/examples/prod/gateway-config.bundle.json
+
+  usageShip:
+    url: http://127.0.0.1:9082/admin/api
+
+  trustRoots:
+    audit:
+      ledgerId: example-prod
+      signingKey: config/examples/keys/prod/audit-signing.pem
+      kid: audit-prod
+      verifyKeys:
+        audit-prod: config/examples/keys/prod/audit-public.pem
+      witness:
+        database: data/examples/prod/control.sqlite
+
+  tokenizer:
+    mode: local
+    local:
+      encoding: o200k_base
+
+deploymentConfig:
+  # Uncomment when a model server listens on a private or loopback address.
+  # egress:
+  #   allowlist:
+  #     - 127.0.0.1
+  #     - localhost
+
+  cache:
+    l0:
+      enabled: true
+    l1:
+      enabled: true
+      store: memory
+      ttlSeconds: 300
+      maxEntries: 1000
+      maxEntryBytes: 262144
+      streaming: true
+
+  compression:
+    enabled: true
+    stage: extractive
+    minTokens: 500
+    minSavings: 0.1
+    liveZoneOnly: true
+
+  pricing:
+    validFrom: '2026-01-01T00:00:00Z'
+    currency: USD
+    currencies: [USD]
+    baseCurrency: USD
+    asOf: '2026-01-01'
+    defaultSource: seed
+    catalog:
+      refresh: manual
+      timeoutMs: 30000
+
+  usageShip:
+    enabled: true
+
+  audit:
+    rotationDays: 7
+    rotationMaxBytes: 268435456  # 256 MiB
+    retentionDays: 365
+    queryWindowDays: 7
+    exportCursor: data/examples/prod/audit-export-cursor.json
+
+  auditCheckpoint:
+    enabled: true
+    chainId: example-prod
+    everyRecords: 1000
+    intervalSec: 0
+    retentionDays: 365
+    hold: false
+
+accessPolicy:
+  authority: control-db
+  org: example-prod
+
+budget:
+  authority: control-db
+  source: control-db
+
+modelRegistry:
+  authority: control-db
+  seed: registry.yaml
+
+priceCatalog:
+  authority: report

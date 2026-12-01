@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs keys rotate --json",
+  "description": "The one-time replacement secret. It is printed once and never again.",
+  "type": "object",
+  "required": ["id", "secret"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "secret": { "type": "string", "pattern": "^sk-gw-" }
+  }
+}

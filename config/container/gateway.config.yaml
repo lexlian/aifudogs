@@ -1,0 +1,39 @@
+# gateway.config.yaml — the shipped one-command container deployment.
+#
+# The image entrypoint replaces __CONTAINER_HOST__ with the container's
+# concrete address. The vendored webserver refuses wildcard binds, so both
+# listeners must name a real interface; it also copies this file to the data
+# directory, generates a demo identity there, and starts the gateway from it.
+# Mount your own config and identity for a real deployment.
+#
+# The demo identity is deliberately unpoliced and holds only the v_chat
+# virtual model. It is a smoke-test credential, not a production one.
+
+bootstrap:
+  version: 0.0.1
+  deployEnv: prod
+  instanceId: gateway-container
+  host: __CONTAINER_HOST__
+  port: 8080
+  dataDir: /app/data
+  identityFile: /app/data/identity.json
+  controlPlane:
+    host: __CONTAINER_HOST__
+
+deploymentConfig:
+  policy:
+    mode: off
+
+accessPolicy:
+  authority: control-db
+  org: default
+
+budget:
+  authority: control-db
+
+modelRegistry:
+  authority: control-db
+  seed: registry.yaml
+
+priceCatalog:
+  authority: report

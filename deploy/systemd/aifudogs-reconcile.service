@@ -1,0 +1,28 @@
+# The nightly invoice reconciliation as a systemd timer.
+#
+# Install with:
+#   cp aifudogs-reconcile.service aifudogs-reconcile.timer /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now aifudogs-reconcile.timer
+#
+# `OnFailure` is the alert hook: point it at whatever the site already pages
+# with. The command exits 3 when a month does not reconcile or an
+# organization's price writes are on hold, which `Restart` would treat as a
+# failure and retry uselessly — a `oneshot` unit with `OnFailure` reports once.
+[Unit]
+Description=aifudogs invoice reconciliation
+Documentation=file:/usr/share/doc/aifudogs/e1.1-invoice-reconciliation.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/aifudogs
+ExecStart=/usr/local/bin/aifudogs control reconcile --invoice /srv/invoices/provider.json --actor reconcile-timer --json
+User=aifudogs
+Group=aifudogs
+# The job writes the control plane's SQLite database; the service must own it.
+ReadWritePaths=/srv/aifudogs/data
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

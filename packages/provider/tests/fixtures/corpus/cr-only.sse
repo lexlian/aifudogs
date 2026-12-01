@@ -1,0 +1,1 @@
+event: message_startdata: {"type":"message_start"}data: {"delta":"one"}: cr-only heartbeatevent: message_stopdata: {"type":"message_stop"}

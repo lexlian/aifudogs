@@ -1,0 +1,14 @@
+{
+  "name": "chat-short",
+  "description": "A short plain answer, used for fast functional checks.",
+  "defaults": { "timing": { "ttft_ms": [10, 40], "tokens_per_sec": 800 } },
+  "steps": [
+    {
+      "turn": {
+        "type": "assistant",
+        "lorem_tokens": [40, 80]
+      }
+    }
+  ],
+  "on_exhausted": "repeat_last"
+}

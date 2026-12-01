@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+.git
+*.log
+console-screenshot.png
+.env.secrets
+config/local/

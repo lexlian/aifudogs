@@ -1,0 +1,38 @@
+{
+  "name": "@aifudogs/gateway-plugin",
+  "description": "The Cordis adapter — phase layer, failure policy, request scope, state boundary, and chunk hook",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types.d.ts"
+    },
+    "./sdk": {
+      "types": "./lib/sdk.d.ts",
+      "default": "./lib/sdk.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-core": "workspace:*",
+    "@deepseek-ai/dsh-scope": "0.2.2-rc.1"
+  },
+  "peerDependencies": {
+    "@aifudogs/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@aifudogs/cordis": "workspace:~"
+  }
+}

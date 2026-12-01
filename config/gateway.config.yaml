@@ -1,0 +1,171 @@
+# gateway.config.yaml — the deployment, in the strict six-key schema.
+#
+# bootstrap        node-local facts (listener, identity, dataDir, trust roots)
+# deploymentConfig managed policy (cache, audit, console, pricing, ...)
+# accessPolicy     the single tenant this deployment serves
+# budget           budget descriptors and the node's budget source
+# modelRegistry    registry descriptors; models live in registry.yaml
+# priceCatalog     the reported rate-card authority
+#
+# YAML only: a JSON file is refused rather than parsed a second way.
+# `dataDir` is relative to the current working directory.
+
+bootstrap:
+  version: 0.0.1
+  # `prod` never auto-signs a bundle; only `dev` does.
+  deployEnv: prod
+  # The fleet identity of this booted data plane; required and unique.
+  instanceId: gateway-default
+  host: 127.0.0.1
+  port: 8080
+  dataDir: ./data
+  # Presentation only: omit timezone for the host zone; USD or CNY, no FX.
+  # timezone: Asia/Shanghai
+  # currency: CNY
+
+  # Control-plane bundle retention. One table holds drafts and published
+  # versions; the cap keeps the newest N plus the active version (and its
+  # predecessor when the active version is outside the window). Min 2, default
+  # 50; an integer above 10000 is accepted but doctor names it.
+  # gatewayBundle:
+  #   keepVersions: 50
+
+  # There is no anonymous mode. These plaintext keys are loopback-only; a
+  # non-loopback listener needs an identity file or federated credentials.
+  apiKeys:
+    - key: sk-gw-dev-local
+      tenant: dev
+      principalId: developer
+      virtualModels:
+        - v_chat
+      operations:
+        - chat:complete
+        - messages:complete
+        - responses:create
+        - embeddings:create
+        - models:list
+        - tokenize:count
+
+  # Global tokenizer mode; omitted means `heuristic`.
+  # tokenizer:
+  #   mode: local
+  #   local:
+  #     encoding: o200k_base
+
+deploymentConfig:
+  # The attempt cap pre-filled in the console's virtual-model forms.
+  maxAttempts: 3
+
+  cache:
+    exposePlanHeader: true
+    l0:
+      enabled: true
+      maxBreakpoints: 4
+      ttl: 5m
+      openAiMode: implicit
+      openAiTtl: 30m
+    l1:
+      enabled: false
+      ttlSeconds: 300
+      maxEntries: 1000
+      maxEntryBytes: 262144
+      store: memory
+      keySaltVersion: 1
+      streaming: true
+
+  # Stage-1 prompt compression; absent means the phase has no producer.
+  # compression:
+  #   enabled: true
+  #   stage: extractive
+  #   minTokens: 500
+  #   minSavings: 0.1
+  #   liveZoneOnly: true
+
+  # Wire compression for non-streaming responses; `none` is the default.
+  # server:
+  #   compression: gzip
+
+  # Content guardrail; absent means `monitor`.
+  # guardrail:
+  #   mode: monitor
+  #   rules:
+  #     file: guardrail.rules.yaml
+  #     mode: extend
+
+  pricing:
+    validFrom: '2026-01-01T00:00:00Z'
+    # Global reporting currency, the currencies an operator may author, and
+    # the config seed rate (1 USD = 6.7 CNY). A console override wins at
+    # runtime; `doctor` and `config dump` name whichever source is effective.
+    currency: CNY
+    currencies: [USD, CNY]
+    baseCurrency: USD
+    exchange:
+      CNY: 6.7
+    asOf: '2026-11-20'
+    # Exactly one source is the default. `seed` is the bundled catalogue and
+    # the default; the id of a declared source below selects it instead.
+    # Declared but unselected sources are inert: no fetch, no file read, no
+    # timer.
+    defaultSource: seed
+    catalog:
+      refresh: startup
+      timeoutMs: 5000
+    # Declarations only — list order has no meaning and there is no fallback
+    # chain. Pin a 40-hex commit URL and its body sha256, never a moving main.
+    # sources:
+    #   - id: upstream
+    #     kind: website
+    #     loader: genai-prices
+    #     currency: USD
+    #     website: https://raw.githubusercontent.com/pydantic/genai-prices/<40-hex-sha>/prices/new_data/v2/data.json
+    #     sha256: "<64 hex>"
+    #     refresh: interval
+    #     intervalSec: 21600
+
+  audit:
+    # Rotate by UTC period and by size; retention removes whole periods only.
+    rotationDays: 7
+    rotationMaxBytes: 268435456  # 256 MiB
+    retentionDays: 365
+    queryWindowDays: 7
+    exportCursor: data/audit-export-cursor.json
+    # Versioned redaction is off by default; see the audit docs for the shape.
+    # controlMap and export signing are also off by default.
+
+  # Checkpoint policy only: the ledger id, signing key, kid and verify keys
+  # live under bootstrap.trustRoots.audit.
+  auditCheckpoint:
+    enabled: false
+    everyRecords: 1000
+    intervalSec: 0
+    retentionDays: 365
+    hold: false
+
+  # The console's request-path gate line.
+  console:
+    gates:
+      windowSeconds: 300
+      basis: fault
+      thresholds:
+        healthyMax: 0.1
+        watchMax: 1
+      minSamples: 2
+
+# The tenant budgets and issued keys are written under.
+accessPolicy:
+  authority: control-db
+  org: dev
+
+# Budget enforcement reads the co-located control database. No signing secret:
+# budget snapshots are unsigned.
+budget:
+  authority: control-db
+  source: control-db
+
+modelRegistry:
+  authority: control-db
+  seed: registry.yaml
+
+priceCatalog:
+  authority: report

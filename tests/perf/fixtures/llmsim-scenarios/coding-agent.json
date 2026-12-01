@@ -1,0 +1,68 @@
+{
+  "name": "coding-agent",
+  "description": "Compact eight-step coding-agent loop; the built-in scenario has 48 steps.",
+  "defaults": { "timing": { "ttft_ms": [20, 70], "tokens_per_sec": 600 } },
+  "steps": [
+    {
+      "turn": {
+        "type": "mixed",
+        "text": "Listing the project.",
+        "calls": [{ "tool": "any_read" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "tool_calls",
+        "calls": [{ "tool": "any_read" }, { "tool": "any_read" }, { "tool": "any_read" }]
+      }
+    },
+    {
+      "timing": { "ttft_ms": [30, 90] },
+      "turn": {
+        "type": "mixed",
+        "text": "Running a command.",
+        "calls": [{ "tool": "any" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "tool_calls",
+        "calls": [
+          { "tool": "any_read" },
+          { "tool": "any_read" },
+          { "tool": "any_read" },
+          { "tool": "any_read" }
+        ]
+      }
+    },
+    {
+      "turn": {
+        "type": "mixed",
+        "text": "Applying the edit.",
+        "calls": [{ "tool": "any_write" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "tool_calls",
+        "calls": [{ "tool": "any_read" }, { "tool": "any_read" }, { "tool": "any_read" }]
+      }
+    },
+    {
+      "timing": { "ttft_ms": [30, 90] },
+      "turn": {
+        "type": "mixed",
+        "text": "Running the tests.",
+        "calls": [{ "tool": "any" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "assistant",
+        "lorem_tokens": [150, 260],
+        "reasoning_tokens": [40, 80]
+      }
+    }
+  ],
+  "on_exhausted": "repeat_last"
+}

@@ -1,0 +1,93 @@
+# registry.yaml — the model registry (D69, D71; virtual models v3).
+#
+# The registry is its own artifact: it is what the control plane signs, what the
+# generation counter tracks, and what `ModelRegistry.applyBundle` installs. It
+# is the only place a model is defined.
+#
+# Three levels (D71):
+#
+#   providers[]      an endpoint plus a credential reference, declared once
+#   models[]         a logical model — the name a client uses — with targets[]
+#   virtualModels[]  a named, ordered set of models: one callable address and a
+#                    provider order, referencing models that already exist
+#
+# A target names a provider by id. Two models on one endpoint therefore share
+# the endpoint and the key instead of restating them, and a logical model can
+# have several targets (two regions, two deployments of the same model).
+#
+# A provider with no `baseUrl` has no HTTP endpoint: only the built-in mock can
+# serve it. That is how a fresh checkout serves before an operator points the
+# gateway at a model server. Give the provider a `baseUrl` (and a
+# `credentialRef` when it needs a key) to dial a real model.
+#
+# `pricing.*Per1k` is USD per 1,000 tokens; the accounting rate card is per
+# 1,000,000, so the composition root multiplies by 1,000. A model with no
+# pricing block is unpriced — never free.
+#
+# `cache` states the model's L0 prompt-cache facts when they differ from the
+# deployment's `cache.l0`: `minPrefixTokens`, `increment` and `style`
+# (anthropic | openai | none). The minimum is a property of the model behind
+# the provider — OpenAI's families want 1024 tokens, Anthropic's is
+# model-dependent, a local llama.cpp server caches from a few hundred — so the
+# registry is where it belongs. The `cacheLookup` phase resolves the block from
+# the caller's address, before `route`.
+#
+# `canonicalId` is the **reporting identity** for "the same model served
+# elsewhere": `vendor/model`, declared, never inferred from a provider's model
+# list. It is never parsed and never callable, and it may contain `/`. The
+# callable strings are the two **model addresses** — `<provider>/<model>` (a pin)
+# and `<virtual_model>` (the whole set) — derived from the provider and the
+# model's slash-free `id`.
+#
+# A virtual model names models, not providers: an entry's omitted `providers:`
+# means every target of that model in registry declaration order. The provider
+# list is the admin-defined failover order and may be a subset of `targets[]`; a
+# named provider that is not a target is a bundle-validation error.
+#
+#   upstreamRouting.strategy  disabled (default; failover on, rotation off)
+#                             | round_robin (the next model of the ring first)
+#   maxAttempts               1..10; default = the number of eligible pairs
+#
+# An id has no mandatory prefix: `v_` is the convention, and a v2 `grp_…` id
+# stays valid. Providers and virtual models share the first-segment namespace,
+# so an id may not be both. `groups:` is still read as a deprecated alias for
+# `virtualModels:` for one release; declaring both is refused.
+version: 1
+providers:
+  - id: mock
+    protocol: openai
+models:
+  - id: mock-chat
+    canonicalId: mock/chat
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      inputPer1k: 0.00015
+      outputPer1k: 0.0006
+    targets:
+      - provider: mock
+        weight: 1
+  - id: gpt-4o
+    canonicalId: openai/gpt-4o
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      inputPer1k: 0.0025
+      outputPer1k: 0.01
+    targets:
+      - provider: mock
+        model: gpt-4o
+        weight: 1
+virtualModels:
+  - id: v_chat
+    upstreamRouting:
+      strategy: disabled        # disabled (default) | round_robin
+    models:
+      - model: mock-chat
+      - model: gpt-4o

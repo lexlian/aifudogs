@@ -1,0 +1,22 @@
+# GitHub issue templates configuration.
+#
+# Canonical repository: https://github.com/lexlian/aifudogs
+
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/lexlian/aifudogs/security/advisories/new
+    about: >
+      Report a vulnerability privately. Do not open a public issue for a
+      security report — see SECURITY.md for the route and the response times.
+  - name: Operator runbooks
+    url: https://github.com/lexlian/aifudogs/tree/main/docs/runbooks
+    about: >
+      Load, performance, and region-loss runbooks. Check these before
+      reporting an operational problem.
+  - name: Architecture and design
+    url: https://github.com/lexlian/aifudogs/tree/main/docs
+    about: >
+      The design document, the package graph, the audits, and the
+      implementation plans. A question about what the gateway is meant to do
+      is probably answered here.

@@ -1,0 +1,39 @@
+packages:
+  # The framework layer (T2 — vendored source). Copied from the harness and
+  # rescoped to @aifudogs; see vendor/README.md for the manifest and patch log.
+  - vendor/*
+  # The gateway's own packages, one directory per package. Directories without
+  # a package.json (the dependency-free .mjs prototype) are ignored by pnpm and
+  # stay out of the workspace.
+  - packages/*
+
+allowBuilds:
+  esbuild: true
+
+# A T1 (npm-imported) package that declares a peer on the harness's Cordis
+# scope must resolve to OUR vendored copy, or two Cordis instances would exist
+# in the tree and service identity would break across the boundary. The
+# harness uses the same override for cosmokit and schemastery.
+#
+# The override covers dependencies; a *peer* is resolved from the graph, so
+# the root also depends on the same link — the peer then binds to it and both
+# specifiers resolve to one physical directory (one module instance).
+overrides:
+  '@deepseek-ai/cordis': 'link:vendor/cordis'
+  '@deepseek-ai/cosmokit': 'link:vendor/cosmokit'
+  '@deepseek-ai/schemastery': 'link:vendor/schemastery'
+
+peerDependencyRules:
+  allowedVersions:
+    typescript: '>=5 <7'
+
+# pnpm 10+ blocks install scripts until they are reviewed here. esbuild's
+# binary is needed by vitest's transform pipeline.
+onlyBuiltDependencies:
+  - esbuild
+
+minimumReleaseAgeExclude:
+  - jose@6.2.17
+  - '@pydantic/genai-prices@0.2.3'
+  - lucide-react@1.72.0
+  - vite@8.3.8

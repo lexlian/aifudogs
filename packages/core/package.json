@@ -1,0 +1,28 @@
+{
+  "name": "@aifudogs/gateway-core",
+  "description": "Canonical request/response types, the token-usage model, and the gateway error taxonomy",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types.d.ts"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.1"
+  }
+}

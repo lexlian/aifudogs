@@ -1,0 +1,4 @@
+{
+  "maxP99MsPerChunk": 0.5,
+  "minBytesPerSecond": 1000000
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@aifudogs/gateway-policy",
+  "description": "RBAC and ABAC authorization, the resource-resolution discipline, and the policy bundle compiler",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types.d.ts"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-core": "workspace:*",
+    "@aifudogs/gateway-plugin": "workspace:*",
+    "casbin": "^5.51.1"
+  }
+}

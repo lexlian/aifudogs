@@ -1,0 +1,31 @@
+{
+  "schema": "aifudogs.gateway-catalog/v1",
+  "events": [
+    "gateway/plugin-error",
+    "gateway/plugin-order"
+  ],
+  "phases": [
+    "request",
+    "auth",
+    "authorize",
+    "egressGuard",
+    "budget",
+    "compress",
+    "cacheLookup",
+    "route",
+    "upstream",
+    "streamChunk",
+    "complete",
+    "audit"
+  ],
+  "runtime": {
+    "events": [
+      "gateway/plugin-order",
+      "gateway/plugin-error"
+    ],
+    "metrics": [
+      "gateway_plugin_error_total",
+      "gateway_plugin_degraded_allowed_total"
+    ]
+  }
+}

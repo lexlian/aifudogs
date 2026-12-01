@@ -1,0 +1,128 @@
+# aifudogs on Kubernetes with the NGINX ingress controller.
+#
+# `least_conn` lives in the upstream ConfigMap; the Ingress carries the two
+# per-route settings that cannot be expressed globally. The CI lint reads
+# both files, so a manifest that drops `proxy-buffering: "off"` fails.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aifudogs-nginx-upstream
+  namespace: aifudogs
+data:
+  upstream.conf: |
+    upstream aifudogs_gateway {
+      least_conn;
+      server aifudogs-gateway:8080 max_fails=3 fail_timeout=30s;
+      keepalive 64;
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aifudogs-gateway
+  namespace: aifudogs
+spec:
+  replicas: 2
+  # Zero-downtime rotation: a new pod is Ready before an old one leaves, and an
+  # old pod leaves before its connections close. `maxUnavailable: 0` is what
+  # makes the readiness probe the gate, not a guess.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  # The pod is only in the endpoints once it can serve, and stays there briefly
+  # before it is considered Ready, so a fast restart does not flap the pool.
+  minReadySeconds: 5
+  selector:
+    matchLabels: { app: aifudogs-gateway }
+  template:
+    metadata:
+      labels: { app: aifudogs-gateway }
+    spec:
+      # 5 s for endpoint removal to propagate + the gateway's 30 s drain grace
+      # + 10 s of margin. Termination that outruns the grace window truncates
+      # exactly the requests the drain exists to protect.
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: gateway
+          image: aifudogs/gateway:0.0.1
+          ports:
+            - name: http
+              containerPort: 8080
+          # The LB removes a pod on the readiness failure; the wait lets the
+          # endpoints controller observe it before the process closes sockets.
+          # Then `/drain` flips readiness, stops accepting, and waits for the
+          # in-flight requests — the same path as SIGTERM.
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - node
+                  - -e
+                  - "setTimeout(() => fetch('http://127.0.0.1:8080/drain').then(r => r.text()).then(t => console.log(t)).catch(() => {}), 5000)"
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 2
+            failureThreshold: 1
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { memory: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aifudogs-gateway
+  namespace: aifudogs
+spec:
+  selector: { app: aifudogs-gateway }
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aifudogs-gateway
+  namespace: aifudogs
+  annotations:
+    # Streaming correctness: never buffer an SSE response.
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
+    # A generation routinely exceeds the controller's 60-second default.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "86400"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    # The upstream ConfigMap provides least_conn.
+    nginx.ingress.kubernetes.io/upstream-vhost: "aifudogs-gateway"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: llm.example.com
+      http:
+        paths:
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: aifudogs-gateway
+                port:
+                  number: 8080
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: aifudogs-gateway
+                port:
+                  number: 8080
+          - path: /readyz
+            pathType: Exact
+            backend:
+              service:
+                name: aifudogs-gateway
+                port:
+                  number: 8080

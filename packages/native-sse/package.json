@@ -1,0 +1,20 @@
+{
+  "name": "@aifudogs/gateway-sse-native",
+  "description": "Optional N-API acceleration for the gateway's SSE scanner \u2014 a pure-JS fallback always exists",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "native"
+  ],
+  "scripts": {
+    "build:native": "node-gyp rebuild",
+    "install": "node -e \"process.exit(0)\""
+  }
+}

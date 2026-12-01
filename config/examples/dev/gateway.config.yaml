@@ -1,0 +1,147 @@
+# Example dev deployment (bundle mode).
+#
+# This is a template, not a credential set. It commits no provider key and no
+# private model id: the registry beside it uses `example.com` endpoints and
+# `EXAMPLE_*` environment-variable names. Replace them with your own.
+#
+# Generate the Ed25519 trust roots first (see ../README.md), then from the
+# repository root:
+#
+#   export AIFUDOGS_CONTROL_ADMIN_KEY="<admin credential>"
+#   export EXAMPLE_OPENAI_API_KEY="<provider key>"
+#   node packages/cli/bin/aifudogs.mjs \
+#     serve --config config/examples/dev/gateway.config.yaml
+#
+# `dataDir` resolves against the current working directory, not this file.
+# Keys are issued by the control plane (console → Keys → Issue key) and
+# delivered in the signed GatewayConfigBundle; no key is written here.
+
+bootstrap:
+  version: 0.0.1
+  # `dev` auto-signs console mutations and may generate a bundle signer.
+  deployEnv: dev
+  instanceId: example-dev-data-plane
+  host: 127.0.0.1
+  port: 8080
+  dataDir: ./data/examples/dev
+  timezone: UTC
+  currency: USD
+
+  # The embedded control plane that owns the key store, org tree and the
+  # signed bundle. The admin credential is read from the environment; never
+  # put it in this file.
+  controlPlane:
+    port: 9080
+    config:
+      signingKey: config/examples/keys/dev/config-bundle-signing.pem
+      kid: config-bundle-dev
+      approvals: single
+      # The only verification pins. `gatewayBundle` inherits this map.
+      publicKeys:
+        config-bundle-dev: config/examples/keys/dev/config-bundle-public.pem
+
+  # One signed GatewayConfigBundle. No kid, instanceId or publicKeys here.
+  gatewayBundle:
+    # dev default: console mutations auto-publish. Set true to stage drafts.
+    strictVersionMode: false
+    url: http://127.0.0.1:9080/admin/gateway-bundle/stream
+    tokenEnv: AIFUDOGS_CONTROL_ADMIN_KEY
+    cachePath: data/examples/dev/gateway-config.bundle.json
+
+  # Transport for usage shipping; `serve` derives it from controlPlane.
+  usageShip:
+    url: http://127.0.0.1:9080/admin/api
+
+  # One audit trust root per node. The signing key is generated locally; the
+  # public half is pinned under verifyKeys and must be a different file.
+  trustRoots:
+    audit:
+      ledgerId: example-dev
+      signingKey: config/examples/keys/dev/audit-signing.pem
+      kid: audit-dev
+      verifyKeys:
+        audit-dev: config/examples/keys/dev/audit-public.pem
+      witness:
+        database: data/examples/dev/control.sqlite
+
+  tokenizer:
+    mode: local
+    local:
+      encoding: o200k_base
+
+deploymentConfig:
+  # Uncomment when a model server listens on a private or loopback address.
+  # egress:
+  #   allowlist:
+  #     - 127.0.0.1
+  #     - localhost
+
+  cache:
+    l0:
+      enabled: true
+    l1:
+      enabled: true
+      store: memory
+      ttlSeconds: 300
+      maxEntries: 1000
+      maxEntryBytes: 262144
+      streaming: true
+
+  compression:
+    enabled: true
+    stage: extractive
+    minTokens: 500
+    minSavings: 0.1
+    liveZoneOnly: true
+
+  pricing:
+    validFrom: '2026-01-01T00:00:00Z'
+    # Reporting currency, authorable currencies, and the config seed rate.
+    # A console override wins at runtime.
+    currency: USD
+    currencies: [USD]
+    baseCurrency: USD
+    asOf: '2026-01-01'
+    # `seed` is the bundled catalogue; the local registry is also a source.
+    defaultSource: seed
+    catalog:
+      refresh: manual
+      timeoutMs: 30000
+
+  usageShip:
+    enabled: true
+
+  audit:
+    rotationDays: 7
+    rotationMaxBytes: 268435456  # 256 MiB
+    retentionDays: 365
+    queryWindowDays: 7
+    exportCursor: data/examples/dev/audit-export-cursor.json
+
+  # Cadence and retention only; keys and identity live in bootstrap.trustRoots.
+  auditCheckpoint:
+    enabled: true
+    chainId: example-dev
+    everyRecords: 1000
+    intervalSec: 0
+    retentionDays: 365
+    hold: false
+
+# The single tenant this deployment serves.
+accessPolicy:
+  authority: control-db
+  org: example-dev
+
+# Budgets are read from the co-located control database. Omit `seed` unless
+# you also ship a budgets.yaml beside this file.
+budget:
+  authority: control-db
+  source: control-db
+
+# The registry seed is resolved beside this config file.
+modelRegistry:
+  authority: control-db
+  seed: registry.yaml
+
+priceCatalog:
+  authority: report

@@ -1,0 +1,93 @@
+# Dependabot — the dependency-update schedule for this repository.
+#
+# Three ecosystems are covered: the npm/pnpm workspace, the GitHub Actions
+# used by CI, and the container base image. Dependabot raises a pull request;
+# the repository's own gates decide whether it is merged.
+#
+# Two rules shape this file:
+#
+#   - **The vendored framework layer is not Dependabot's to update.** `vendor/`
+#     is upstream source kept byte for byte, and every change to it must be
+#     recorded in the patch log in `vendor/README.md` (AP4). A dependency PR
+#     that silently rewrote a vendored manifest would break that discipline,
+#     so `vendor/**` is excluded and the upstream sync goes through
+#     `bun run vendor:sync` instead.
+#
+#   - **Our own image tag is not Dependabot's to update either.** The
+#     Kubernetes manifests under `deploy/k8s/` reference `aifudogs/gateway`,
+#     whose tag is the release version. It moves when a release moves, not
+#     when a tag appears on a registry, so those manifests are deliberately
+#     absent here.
+
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # npm — the pnpm workspace (root plus packages/*).
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '07:00'
+      timezone: 'Asia/Shanghai'
+    open-pull-requests-limit: 5
+    # The vendored framework layer, excluded for the reason above.
+    exclude-paths:
+      - 'vendor/**'
+    # Grouped, so a routine bump raises two pull requests rather than one per
+    # package: the runtime closure, and the build/test tooling.
+    groups:
+      runtime:
+        dependency-type: 'production'
+      tooling:
+        dependency-type: 'development'
+    labels:
+      - 'dependencies'
+      - 'npm'
+    commit-message:
+      prefix: 'deps'
+      include: 'scope'
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions — the CI and nightly workflows.
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '07:00'
+      timezone: 'Asia/Shanghai'
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns:
+          - '*'
+    labels:
+      - 'dependencies'
+      - 'github-actions'
+    commit-message:
+      prefix: 'deps(ci)'
+
+  # ---------------------------------------------------------------------------
+  # Docker — the base image of the runtime stage.
+  #
+  # The image is built in two stages and the runtime stage carries no
+  # toolchain, so the base image is the whole supply-chain surface of the
+  # container.
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: 'docker'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '07:00'
+      timezone: 'Asia/Shanghai'
+    open-pull-requests-limit: 3
+    labels:
+      - 'dependencies'
+      - 'docker'
+    commit-message:
+      prefix: 'deps(docker)'

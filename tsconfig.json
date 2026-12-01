@@ -1,0 +1,95 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./vendor/cosmokit"
+    },
+    {
+      "path": "./vendor/schemastery"
+    },
+    {
+      "path": "./vendor/cordis"
+    },
+    {
+      "path": "./vendor/group"
+    },
+    {
+      "path": "./vendor/include"
+    },
+    {
+      "path": "./vendor/loader"
+    },
+    {
+      "path": "./vendor/timer"
+    },
+    {
+      "path": "./vendor/logger-console"
+    },
+    {
+      "path": "./vendor/hmr"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/plugin"
+    },
+    {
+      "path": "./packages/http"
+    },
+    {
+      "path": "./packages/provider"
+    },
+    {
+      "path": "./packages/registry"
+    },
+    {
+      "path": "./packages/routing"
+    },
+    {
+      "path": "./packages/guardrail"
+    },
+    {
+      "path": "./packages/first-party-plugins"
+    },
+    {
+      "path": "./packages/llm-adapter"
+    },
+    {
+      "path": "./packages/identity"
+    },
+    {
+      "path": "./packages/accounting"
+    },
+    {
+      "path": "./packages/cache"
+    },
+    {
+      "path": "./packages/compression"
+    },
+    {
+      "path": "./packages/cli"
+    },
+    {
+      "path": "./packages/i18n"
+    },
+    {
+      "path": "./packages/policy"
+    },
+    {
+      "path": "./packages/control"
+    },
+    {
+      "path": "./packages/audit"
+    },
+    {
+      "path": "./packages/budget"
+    },
+    {
+      "path": "./packages/chargeback"
+    },
+    {
+      "path": "./packages/distribution"
+    }
+  ]
+}

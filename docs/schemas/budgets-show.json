@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs budgets show --json",
+  "description": "The control plane's compiled budget snapshot, inspected with the data plane's own validator. contentDigest is present when the plane reported one. A snapshot the data plane would refuse is reported as `ok: false` with the validator's reason (exit 1), not as an error envelope.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": ["ok", "generation", "compiledAt", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "ok": { "const": true },
+        "generation": { "type": "integer", "minimum": 0 },
+        "compiledAt": { "type": "string" },
+        "contentDigest": { "type": "string", "minLength": 1 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tags", "limits", "rateLimits", "exceptions"],
+          "properties": {
+            "tags": { "type": "integer", "minimum": 0 },
+            "limits": { "type": "integer", "minimum": 0 },
+            "rateLimits": { "type": "integer", "minimum": 0 },
+            "exceptions": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "reason"],
+      "properties": {
+        "ok": { "const": false },
+        "reason": { "type": "string", "minLength": 1 },
+        "contentDigest": { "type": "string", "minLength": 1 }
+      }
+    }
+  ]
+}

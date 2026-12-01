@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs config check --json",
+  "description": "The configuration parsed cleanly. A refusal prints the shared startup-diagnostic envelope with ok:false instead.",
+  "type": "object",
+  "required": ["ok", "path", "found"],
+  "additionalProperties": false,
+  "properties": {
+    "ok": { "const": true },
+    "path": { "type": "string", "minLength": 1 },
+    "found": { "type": "boolean" },
+    "warnings": {
+      "type": "array",
+      "description": "Valid-but-risky configuration. A warning never changes the accepted config; it names the risk and the measured ceiling.",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "additionalProperties": true,
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "message": { "type": "string", "minLength": 1 },
+          "measured": { "type": "string" }
+        }
+      }
+    }
+  }
+}

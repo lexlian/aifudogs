@@ -1,0 +1,13 @@
+{
+  "model": "vision-model",
+  "messages": [
+    { "role": "system", "content": "describe images precisely" },
+    {
+      "role": "user",
+      "content": [
+        { "type": "text", "text": "what is in this picture?" },
+        { "type": "image_url", "image_url": { "url": "https://example.test/cat.png", "detail": "low" } }
+      ]
+    }
+  ]
+}

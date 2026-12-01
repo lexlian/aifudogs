@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs config get --json",
+  "description": "One value read from a managed document at a section-prefixed dotted path. value is the document's own value (scalar, object or array).",
+  "type": "object",
+  "required": ["path", "value"],
+  "additionalProperties": false,
+  "properties": {
+    "path": { "type": "string", "minLength": 1 },
+    "value": {}
+  }
+}

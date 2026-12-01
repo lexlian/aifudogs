@@ -1,0 +1,107 @@
+# Example model registry — dev.
+#
+# The registry is the only place a model is defined. It is the artifact the
+# control plane signs and the data plane installs; `gateway.config.yaml` names
+# this file through `modelRegistry.seed`.
+#
+# All values here are placeholders. `api.example.com` is a reserved name and
+# `EXAMPLE_OPENAI_API_KEY` is an environment-variable name, never a secret.
+# Replace the provider endpoint and the target model ids with your own.
+#
+# Three levels:
+#   providers[]      an endpoint plus a credential reference
+#   models[]         the callable model id, its price and its targets
+#   virtualModels[]  a named, ordered set of models (one callable address)
+#
+# A call is `<provider>/<model>` (a pin, e.g. `example-openai/example-chat`)
+# or `<virtual_model>` (the whole set, e.g. `v_chat`). `canonicalId` is the
+# reporting identity only and is never callable.
+version: 1
+
+providers:
+  - id: example-openai
+    protocol: openai
+    # Stop at the API version segment; the client appends /chat/completions.
+    baseUrl: https://api.example.com/v1
+    # Resolved at dispatch and sent as a bearer header. Missing → fail closed.
+    credentialRef: EXAMPLE_OPENAI_API_KEY
+    region: us-east-1
+    # Omit `probe` unless the endpoint has an unauthenticated health path.
+    # probe:
+    #   enabled: true
+    #   healthPath: /health
+    #   required: false
+
+models:
+  - id: example-chat
+    canonicalId: example/chat
+    capabilities:
+      - chat
+      - tools
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: USD
+      inputPer1k: 0.0025
+      outputPer1k: 0.01
+      # Cache rates let the cache advisor price a plan. Write is a nominal
+      # 1.25x input; read is the provider's discounted rate.
+      cacheWritePer1k: 0.003125
+      cacheReadPer1k: 0.00125
+    targets:
+      - provider: example-openai
+        # The provider's own model id, when it differs from the registry id.
+        model: example-chat-2026-01-01
+        weight: 1
+
+  - id: example-chat-fast
+    canonicalId: example/chat-fast
+    capabilities:
+      - chat
+    tiers:
+      - fast
+    priceSource: registry
+    pricing:
+      currency: USD
+      inputPer1k: 0.00015
+      outputPer1k: 0.0006
+      cacheWritePer1k: 0.0001875
+      cacheReadPer1k: 0.000015
+    targets:
+      - provider: example-openai
+        model: example-chat-fast-2026-01-01
+        weight: 1
+
+  - id: example-embed
+    canonicalId: example/embed
+    capabilities:
+      - embedding
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: USD
+      # Embeddings bill input only; zero is a stated output rate, not unpriced.
+      inputPer1k: 0.00002
+      outputPer1k: 0
+    targets:
+      - provider: example-openai
+        model: example-embed-2026-01-01
+        weight: 1
+
+virtualModels:
+  # The chat address. Omitted `providers:` means every target of each model,
+  # in registry declaration order.
+  - id: v_chat
+    upstreamRouting:
+      strategy: disabled        # disabled (default) | round_robin
+    models:
+      - model: example-chat
+      - model: example-chat-fast
+
+  # A separate address for embeddings, so chat and embedding callers do not
+  # share one entitlement by accident.
+  - id: v_embed
+    models:
+      - model: example-embed

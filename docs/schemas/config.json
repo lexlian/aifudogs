@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs config dump --json",
+  "type": "object",
+  "required": [
+    "bootstrap",
+    "deploymentConfig",
+    "accessPolicy",
+    "budget",
+    "modelRegistry",
+    "priceCatalog"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "bootstrap": {
+      "type": "object",
+      "required": ["instanceId", "host", "port"],
+      "properties": {
+        "version": { "type": "string" },
+        "deployEnv": { "enum": ["dev", "test", "prod"] },
+        "instanceId": { "type": "string", "minLength": 1 },
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "dataDir": { "type": "string" },
+        "ledger": { "type": "string" },
+        "identityFile": { "type": "string" },
+        "timezone": { "type": "string" },
+        "currency": { "enum": ["USD", "CNY"] },
+        "controlPlane": { "type": "object" },
+        "gatewayBundle": { "type": "object" },
+        "trustRoots": { "type": "object" },
+        "tokenizer": { "type": "object" },
+        "state": { "type": "object" },
+        "usageShip": { "type": "object" }
+      },
+      "additionalProperties": true
+    },
+    "deploymentConfig": { "type": "object" },
+    "accessPolicy": {
+      "type": "object",
+      "required": ["org"],
+      "properties": {
+        "authority": { "type": "string" },
+        "org": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "budget": { "type": "object" },
+    "modelRegistry": { "type": "object" },
+    "priceCatalog": { "type": "object" }
+  }
+}

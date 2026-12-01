@@ -1,0 +1,48 @@
+{
+  "name": "@aifudogs/gateway-cli",
+  "description": "The aifudogs CLI — serve, admin, doctor, config, keys, vendor, version",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/main.js",
+  "bin": {
+    "aifudogs": "bin/aifudogs.mjs"
+  },
+  "exports": {
+    ".": "./lib/main.js",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-accounting": "workspace:*",
+    "@aifudogs/gateway-audit": "workspace:*",
+    "@aifudogs/gateway-budget": "workspace:*",
+    "@aifudogs/gateway-cache": "workspace:*",
+    "@aifudogs/gateway-chargeback": "workspace:*",
+    "@aifudogs/gateway-compression": "workspace:*",
+    "@aifudogs/gateway-control": "workspace:*",
+    "@aifudogs/gateway-core": "workspace:*",
+    "@aifudogs/gateway-distribution": "workspace:*",
+    "@aifudogs/gateway-guardrail": "workspace:*",
+    "@aifudogs/gateway-http": "workspace:*",
+    "@aifudogs/gateway-i18n": "workspace:*",
+    "@aifudogs/gateway-identity": "workspace:*",
+    "@aifudogs/gateway-llm-adapter": "workspace:*",
+    "@aifudogs/gateway-plugin": "workspace:*",
+    "@aifudogs/gateway-first-party-plugins": "workspace:*",
+    "@aifudogs/gateway-policy": "workspace:*",
+    "@aifudogs/gateway-provider": "workspace:*",
+    "@aifudogs/gateway-registry": "workspace:*",
+    "@aifudogs/gateway-routing": "workspace:*",
+    "@aifudogs/gateway-tokenizer": "workspace:*",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1",
+    "fflate": "^0.8.3",
+    "ioredis": "^5.8.1",
+    "js-yaml": "^4.3.2"
+  }
+}

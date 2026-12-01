@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: Apache-2.0
+# A registry fixture for the pricing-source adapter.
+#
+# It is deliberately hermetic: no endpoint is reachable, no credential is named
+# and every model id is a placeholder. What it carries are the *shapes* the
+# adapter has to handle, so a test can assert the projection without reading
+# operator material:
+#
+#   - a model priced in a declared currency (CNY),
+#   - a model priced with no currency at all, so the source default applies,
+#   - a model with cache rates,
+#   - a model with a long-context tier,
+#   - a model with a currency but no rates, which is unpriced rather than free.
+#
+# The unpriced row is the one that proves "a model with no rates is unpriced,
+# not free": it is recorded in `skipped` and never priced at zero.
+version: 1
+
+providers:
+  - id: fixture-provider
+    protocol: openai
+    baseUrl: https://api.example.com/v1
+    credentialRef: FIXTURE_API_KEY
+    region: us-east-1
+
+models:
+  - id: fixture-priced
+    canonicalId: fixture/priced
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: CNY
+      inputPer1k: 0.1
+      outputPer1k: 0.1
+      # Cache rates are 1.25x write / 0.1x read, so the Cache advisor can price it.
+      cacheWritePer1k: 0.125
+      cacheReadPer1k: 0.01
+    targets:
+      - provider: fixture-provider
+        model: fixture-priced-2026-01-01
+        weight: 1
+
+  # No `currency:` key: this row takes the currency the source default names.
+  - id: fixture-default-currency
+    canonicalId: fixture/default-currency
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      inputPer1k: 0.2
+      outputPer1k: 0.4
+    targets:
+      - provider: fixture-provider
+        model: fixture-default-currency-2026-01-01
+        weight: 1
+
+  - id: fixture-cache
+    canonicalId: fixture/cache
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: CNY
+      inputPer1k: 0.00015
+      outputPer1k: 0.0006
+      cacheWritePer1k: 0.0001875
+      cacheReadPer1k: 0.000015
+    targets:
+      - provider: fixture-provider
+        model: fixture-cache-2026-01-01
+        weight: 1
+
+  - id: fixture-tiered
+    canonicalId: fixture/tiered
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    priceSource: registry
+    pricing:
+      currency: CNY
+      inputPer1k: 0.0003
+      outputPer1k: 0.0012
+      tiers:
+        - fromInputTokens: 512000
+          inputPer1k: 0.0006
+          outputPer1k: 0.0024
+          cacheWritePer1k: 0.00075
+          cacheReadPer1k: 0.00012
+    targets:
+      - provider: fixture-provider
+        model: fixture-tiered-2026-01-01
+        weight: 1
+
+  # Unpriced on purpose: the currency labels the list without stating a rate.
+  # The ledger records the request without a cost — unpriced is not free.
+  - id: fixture-unpriced
+    canonicalId: fixture/unpriced
+    capabilities:
+      - chat
+    tiers:
+      - balanced
+    pricing:
+      currency: CNY
+    targets:
+      - provider: fixture-provider
+        model: fixture-unpriced-2026-01-01
+        weight: 1
+
+virtualModels:
+  - id: v_fixture
+    upstreamRouting:
+      strategy: disabled
+    models:
+      - model: fixture-priced
+      - model: fixture-default-currency
+      - model: fixture-cache
+      - model: fixture-tiered
+      - model: fixture-unpriced

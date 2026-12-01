@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "the CLI's shared --json failure envelope",
+  "description": "Every `--json` command that fails prints one of these three envelope shapes on stdout. This file is not a command schema, so it lives in docs/schemas/envelopes/ and does not appear in COMMANDS. `commands/registry.ts` and `budgets.ts` also print a failed *document* (`ok: false` plus the command's own fields); those stay pinned by registry-validation.json and budgets-show.json / budgets-verify.json.",
+  "anyOf": [
+    { "$ref": "#/definitions/diagnostic" },
+    { "$ref": "#/definitions/message" },
+    { "$ref": "#/definitions/codeMessage" }
+  ],
+  "definitions": {
+    "diagnostic": {
+      "description": "A StartupDiagnostic under `error` (main.ts, config-bundle.ts, the audit family).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "cause", "next"],
+          "properties": {
+            "stage": { "type": "string", "minLength": 1 },
+            "plugin": { "type": "string" },
+            "cause": { "type": "string", "minLength": 1 },
+            "path": { "type": "string" },
+            "expected": { "type": "string" },
+            "received": { "type": "string" },
+            "resolvedConfig": { "type": "string" },
+            "details": { "type": "object" },
+            "next": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "message": {
+      "description": "A bare message string under `error` (the `budgets` command's transport refusal).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": { "type": "string", "minLength": 1 }
+      }
+    },
+    "codeMessage": {
+      "description": "A GatewayError's code and message under `error` (`keys migrate-entitlements --apply`).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

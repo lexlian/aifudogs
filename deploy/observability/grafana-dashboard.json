@@ -1,0 +1,570 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Conversations by outcome",
+      "type": "timeseries",
+      "description": "Requests the data plane settled, split by how they ended.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum by (route, outcome) (rate(gateway_conversations_total[5m]))",
+          "legendFormat": "{{route}} \u00b7 {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "In flight",
+      "type": "timeseries",
+      "description": "Requests the process is serving now. A drain must take this to zero.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "gateway_requests_in_flight",
+          "legendFormat": "in flight"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "End-to-end latency p95",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_request_duration_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Time to first token p95",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_ttft_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Inter-token latency p95",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_itl_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "title": "Gateway self time p95 (phases except upstream wait)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_latency_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "title": "Upstream latency p95 (dispatch to last chunk)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(upstream_latency_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Chunk inspection cost p95",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(gateway_chunk_overhead_ms_bucket[5m])))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "title": "Per-phase latency p95",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, phase) (rate(gateway_phase_latency_ms_bucket[5m])))",
+          "legendFormat": "{{phase}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Tokens by class",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "sum by (class) (rate(gateway_tokens_total[5m]))",
+          "legendFormat": "{{class}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Spend by tenant, team and model",
+      "type": "timeseries",
+      "description": "gateway_cost_usd is the \u00a712.2 name. A dashboard that reads any other name is the drift removed.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "sum by (tenant, team, model) (increase(gateway_cost_usd[1h]))",
+          "legendFormat": "{{tenant}} / {{team}} / {{model}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Prompt-cache hit ratio",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "avg by (layer) (gateway_cache_hit_ratio)",
+          "legendFormat": "{{layer}} ratio"
+        },
+        {
+          "expr": "sum by (layer) (rate(gateway_cache_hits_total[5m]))",
+          "legendFormat": "{{layer}} hits / s"
+        },
+        {
+          "expr": "sum by (layer) (rate(gateway_cache_misses_total[5m]))",
+          "legendFormat": "{{layer}} misses / s"
+        },
+        {
+          "expr": "sum by (result) (rate(gateway_cache_l1_lookup_total[5m]))",
+          "legendFormat": "L1 {{result}} / s"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Cache savings",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(gateway_cache_savings_usd_total[1h]))",
+          "legendFormat": "USD saved"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Guardrail decisions and degradations",
+      "type": "timeseries",
+      "description": "gateway_guardrail_degraded_total is the silent-control-failure metric.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "sum by (rule, action, tier) (rate(gateway_guardrail_total[5m]))",
+          "legendFormat": "{{rule}} {{action}} {{tier}}"
+        },
+        {
+          "expr": "sum by (tier) (rate(gateway_guardrail_degraded_total[5m]))",
+          "legendFormat": "degraded {{tier}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Budget rejections",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "targets": [
+        {
+          "expr": "sum by (scope) (rate(gateway_budget_rejections_total[5m]))",
+          "legendFormat": "{{scope}}"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Provider errors",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "targets": [
+        {
+          "expr": "sum by (provider, code) (rate(gateway_provider_error_total[5m]))",
+          "legendFormat": "{{provider}} \u00b7 {{code}}"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Plugin errors by policy",
+      "type": "timeseries",
+      "description": "A fail-open policy beside a fail-closed one is the difference between contained and refused.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "targets": [
+        {
+          "expr": "sum by (plugin, phase, policy) (rate(gateway_plugin_error_total[5m]))",
+          "legendFormat": "{{plugin}} \u00b7 {{phase}} \u00b7 {{policy}}"
+        },
+        {
+          "expr": "sum by (plugin) (rate(gateway_plugin_degraded_allowed_total[5m]))",
+          "legendFormat": "allowed {{plugin}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Phase refusals",
+      "type": "timeseries",
+      "description": "The per-gate counter the console's Overview line reads.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "targets": [
+        {
+          "expr": "sum by (phase, reason) (rate(gateway_phase_refusal_total[5m]))",
+          "legendFormat": "{{phase}} \u00b7 {{reason}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Ledger",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "targets": [
+        {
+          "expr": "gateway_ledger_pending_records",
+          "legendFormat": "pending"
+        },
+        {
+          "expr": "sum(rate(gateway_ledger_records_total[5m]))",
+          "legendFormat": "accepted / s"
+        },
+        {
+          "expr": "sum(rate(gateway_ledger_write_failures_total[5m]))",
+          "legendFormat": "dropped / s"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Budget snapshot age",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 64
+      },
+      "targets": [
+        {
+          "expr": "gateway_budget_snapshot_age_seconds",
+          "legendFormat": "age"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Budget snapshot failures",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 64
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(gateway_budget_snapshot_failures_total[1h]))",
+          "legendFormat": "failed loads"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Policy verification failures",
+      "type": "stat",
+      "description": "A bad signature is a security event, not a reconnect.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 64
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(gateway_policy_verification_failures_total[1h]))",
+          "legendFormat": "failures"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Upstream retries",
+      "type": "timeseries",
+      "description": "A 429 retries the same candidate (D67). A rising 'exhausted' band is the client seeing 429s.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 72
+      },
+      "targets": [
+        {
+          "expr": "sum by (failure_class, outcome) (rate(gateway_retry_total[5m]))",
+          "legendFormat": "{{failure_class}} \u00b7 {{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Requests reaching each gate",
+      "type": "timeseries",
+      "description": "The denominator behind the console's pass rate (D-C10-8). A phase that stops receiving requests is a routing change, not a quiet gate.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 80
+      },
+      "targets": [
+        {
+          "expr": "sum by (phase) (rate(gateway_phase_entered_total[5m]))",
+          "legendFormat": "{{phase}}"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Compressor outcomes",
+      "type": "timeseries",
+      "description": "Settled requests the compress phase applied, skipped or degraded. A degraded pass means the request went upstream uncompressed — the ledger row carries the reason.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 88
+      },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(gateway_compression_total[5m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Live-zone tokens saved",
+      "type": "timeseries",
+      "description": "Estimated live-zone tokens removed per second, from the same registry that renders /metrics. Estimates are never billed (AP3).",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 88
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(gateway_compression_tokens_total{side=\"before\"}[5m])) - sum(rate(gateway_compression_tokens_total{side=\"after\"}[5m]))",
+          "legendFormat": "tokens saved"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Deferred closing-path writers",
+      "type": "timeseries",
+      "description": "Audit and response-cache backlog and loss. A rising gauge with a moving drop counter means the queue is shedding work, not merely bursty.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 96
+      },
+      "targets": [
+        {
+          "expr": "gateway_audit_pending_records",
+          "legendFormat": "audit pending"
+        },
+        {
+          "expr": "gateway_audit_pending_bytes",
+          "legendFormat": "audit pending bytes"
+        },
+        {
+          "expr": "sum(rate(gateway_audit_dropped_records_total[5m]))",
+          "legendFormat": "audit dropped / s"
+        },
+        {
+          "expr": "gateway_cache_pending_records",
+          "legendFormat": "cache pending"
+        },
+        {
+          "expr": "sum(rate(gateway_cache_dropped_records_total[5m]))",
+          "legendFormat": "cache dropped / s"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Logging pipeline health",
+      "type": "timeseries",
+      "description": "Per-sink logging queue pressure and loss. Drops and sink errors should stay flat; a rising queue with a moving drop counter means the sink is shedding records, and a slow flush p95 means the drain is falling behind.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 104
+      },
+      "targets": [
+        {
+          "expr": "sum by (sink) (gateway_log_queue_bytes)",
+          "legendFormat": "{{sink}} queued bytes"
+        },
+        {
+          "expr": "sum by (sink, reason) (rate(gateway_log_dropped_total[5m]))",
+          "legendFormat": "{{sink}} \u00b7 {{reason}} dropped / s"
+        },
+        {
+          "expr": "sum by (sink) (rate(gateway_log_sink_errors_total[5m]))",
+          "legendFormat": "{{sink}} errors / s"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, sink) (rate(gateway_log_flush_ms_bucket[5m])))",
+          "legendFormat": "{{sink}} flush p95"
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "aifudogs",
+    "gateway"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "aifudogs gateway",
+  "uid": "aifudogs-gateway",
+  "version": 1
+}

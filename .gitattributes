@@ -1,0 +1,109 @@
+# aifudogs — git attributes.
+#
+# The repository normalises text to LF in the index and in the working tree,
+# so a checkout on Windows and a checkout on macOS produce byte-identical
+# files, and a diff never shows a whole-file change because of line endings.
+#
+# Two families of files are exempt, and the exemption is the point:
+#
+#   - the vendored framework layer, which is upstream source kept byte for
+#     byte (AP4 — reused code keeps its origin);
+#   - the byte-level fixtures, whose exact bytes are the thing under test
+#     (the SSE corpus feeds two independent scanners that must agree on
+#     every byte, and the console-e2e upstream recording is hash-pinned).
+#
+# A rule here overrides an earlier rule for the same path, so the exemptions
+# come last.
+
+# ---------------------------------------------------------------------------
+# Default: text, LF in the repository and LF in the working tree.
+# ---------------------------------------------------------------------------
+* text=auto eol=lf
+
+# ---------------------------------------------------------------------------
+# Explicit per-type rules. These files are reviewed and diffed as text, so
+# they are declared rather than left to content detection.
+# ---------------------------------------------------------------------------
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.mts       text eol=lf
+*.cts       text eol=lf
+*.mjs       text eol=lf
+*.cjs       text eol=lf
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.c         text eol=lf
+*.h         text eol=lf
+*.md        text eol=lf
+*.mdx       text eol=lf
+*.json      text eol=lf
+*.jsonc     text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.toml      text eol=lf
+*.sh        text eol=lf
+*.css       text eol=lf
+*.html      text eol=lf
+*.sql       text eol=lf
+*.txt       text eol=lf
+*.csv       text eol=lf
+
+# ---------------------------------------------------------------------------
+# Binary assets: never normalised, never merged, never diffed.
+# ---------------------------------------------------------------------------
+*.woff2     binary
+*.woff      binary
+*.ttf       binary
+*.otf       binary
+*.eot       binary
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.ico       binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.tar       binary
+*.node      binary
+*.so        binary
+*.dylib     binary
+*.dll       binary
+*.wasm      binary
+*.sqlite    binary
+*.db        binary
+*.rdb       binary
+
+# ---------------------------------------------------------------------------
+# The vendored framework layer is upstream source, not this project's work.
+# It is kept byte for byte: upstream licences, upstream line endings, upstream
+# everything. The patch log in vendor/README.md is the only sanctioned way to
+# change it.
+# ---------------------------------------------------------------------------
+vendor/**            -text linguist-vendored
+
+# ---------------------------------------------------------------------------
+# Byte-level fixtures. These are the subject of the test, not an input to it.
+#
+#   - the SSE corpus is fed to two independent scanners that must produce
+#     identical output for every chunk split down to one byte, and several
+#     fixtures deliberately carry CR and CRLF line endings;
+#   - the console-e2e upstream recording is verified against a SHA-256
+#     sidecar, so a rewritten byte fails the harness.
+#
+# Normalising any of them would silently change what is under test.
+# ---------------------------------------------------------------------------
+packages/provider/tests/fixtures/corpus/**            -text
+tests/integration/console-e2e/harness/upstream/fixtures/**    -text
+
+# ---------------------------------------------------------------------------
+# Third-party licence texts ship as their upstream publishes them.
+# ---------------------------------------------------------------------------
+packages/console-app/public/fonts/*.txt               -text
+
+# ---------------------------------------------------------------------------
+# Build output and generated evidence are never committed and never diffed.
+# ---------------------------------------------------------------------------
+dist/**            linguist-generated=true -diff
+coverage/**        linguist-generated=true -diff
+sbom.cdx.json      linguist-generated=true -diff

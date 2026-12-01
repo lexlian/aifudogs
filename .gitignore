@@ -1,0 +1,73 @@
+node_modules/
+data/
+*.log
+*.tsbuildinfo
+lib/
+# The console's own source lives in src/lib; only build output is ignored.
+!packages/console-app/src/lib/
+# `scripts/lib/` is shared gate arithmetic, not build output.
+!scripts/lib/
+# `tests/perf/lib/` is the perf driver's source (seam, stub, scenarios), not build output.
+!tests/perf/lib/
+.vendor/
+.DS_Store
+.serena/
+
+# Local tooling state — never committed. If a tool recreates one of these in a
+# working checkout, it must not be added.
+.agents/
+.beads/
+.claude/
+.codex/
+.codegraph/
+.cursor/
+
+# The optional N-API binding is built by `pnpm run build:native`.
+packages/native-sse/build/
+
+# Operator-local deployment material: keypairs, generated keys, the real model
+# registry with real endpoints and rate cards. Never committed — the sanitized
+# templates under config/examples/ are what ships, and the `*.pem` / `*.key`
+# rules below are the backstop for key material that lands anywhere else.
+config/local/
+
+# The single-file build.
+dist/
+
+# Coverage reports (`pnpm run coverage`); the ratchet itself is committed.
+coverage/
+
+# supercov's instrumented copies and run evidence.
+.supercov/
+
+# Generated security artefacts.
+sbom.cdx.json
+sbom.check.json
+
+# Local credential material — never commit. Use an example/template instead.
+.env
+.env.*
+!.env.example
+.env.secrets
+
+# Key material of any kind — signing keys, private keys, keystores. The
+# deployment keys under config/local/ are listed above; these rules are the
+# backstop for a key that lands somewhere else.
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Local SQLite databases (the control plane's store lives under data/).
+*.sqlite
+*.sqlite3
+
+# Dolt files, if a checkout keeps an embedded database beside the tree.
+.dolt/
+*.db
+*.gate.lock*
+
+#Redis db
+*.rdb
+

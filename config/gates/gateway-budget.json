@@ -1,0 +1,7 @@
+{
+  "addedP50Ms": 5,
+  "addedP99Ms": 25,
+  "chunkOverheadP50Ms": 0.3,
+  "chunkOverheadP99Ms": 0.3,
+  "peakRssMb": 512
+}

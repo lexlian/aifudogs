@@ -1,0 +1,13 @@
+canonical: README.md
+translations:
+  - README.zh.md
+runtime:
+  package: packages/i18n
+  locales: [en]
+  console: packages/console/status/locales/en.js
+  status: english-only
+scope:
+  # The package READMEs are English-only in Phase 0; the root summary is
+  # translated because it is the entry point. Package variants are a P1 task.
+  root: README.zh.md
+status: partial

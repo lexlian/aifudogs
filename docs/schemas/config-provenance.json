@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "config dump --provenance --json",
+  "description": "Opt-in provenance wrapper over the strict six-key config document: bootstrap, deploymentConfig, accessPolicy, budget, modelRegistry and priceCatalog. Every scalar becomes {value, source}. Managed sections report database@vN (or database@unknown when an active channel is unreachable), price-catalog keys report feed, and a named note explains a missing active version. The default config dump shape is unchanged.",
+  "type": "object",
+  "definitions": {
+    "source": {
+      "type": "string",
+      "pattern": "^(default|file|database@v[0-9]+|database@unknown|feed)$"
+    },
+    "leaf": {
+      "type": "object",
+      "required": ["value", "source"],
+      "properties": {
+        "source": { "$ref": "#/definitions/source" },
+        "value": {}
+      },
+      "additionalProperties": false
+    },
+    "provenanceValue": {
+      "anyOf": [
+        { "$ref": "#/definitions/leaf" },
+        { "type": "object", "additionalProperties": { "$ref": "#/definitions/provenanceValue" } },
+        { "type": "array", "items": { "$ref": "#/definitions/provenanceValue" } }
+      ]
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/provenanceValue" }
+    },
+    "note": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "enum": ["active-bundle-version-unavailable", "bundle-channel-unreachable"] },
+        "message": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "bootstrap": { "$ref": "#/definitions/section" },
+    "deploymentConfig": { "$ref": "#/definitions/section" },
+    "accessPolicy": { "$ref": "#/definitions/section" },
+    "budget": { "$ref": "#/definitions/section" },
+    "modelRegistry": { "$ref": "#/definitions/section" },
+    "priceCatalog": { "$ref": "#/definitions/section" },
+    "notes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/note" }
+    }
+  },
+  "additionalProperties": { "$ref": "#/definitions/provenanceValue" }
+}

@@ -1,0 +1,124 @@
+{
+  "compilerOptions": {
+    "baseUrl": "..",
+    "ignoreDeprecations": "6.0",
+    "target": "es2024",
+    "lib": [
+      "es2024"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "sourceMap": true,
+    "declarationMap": true,
+    "composite": true,
+    "incremental": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@aifudogs/cordis": [
+        "./vendor/cordis/src/index.ts"
+      ],
+      "@aifudogs/cosmokit": [
+        "./vendor/cosmokit/src/index.ts"
+      ],
+      "@aifudogs/schemastery": [
+        "./vendor/schemastery/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-loader": [
+        "./vendor/loader/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-include": [
+        "./vendor/include/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-group": [
+        "./vendor/group/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-timer": [
+        "./vendor/timer/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-hmr": [
+        "./vendor/hmr/src/index.ts"
+      ],
+      "@aifudogs/cordis-plugin-logger-console": [
+        "./vendor/logger-console/src/index.ts"
+      ],
+      "@deepseek-ai/cordis": [
+        "./vendor/cordis/src/index.ts"
+      ],
+      "@aifudogs/gateway-core": [
+        "./packages/core/src/index.ts"
+      ],
+      "@aifudogs/gateway-plugin": [
+        "./packages/plugin/src/index.ts"
+      ],
+      "@aifudogs/gateway-plugin/sdk": [
+        "./packages/plugin/src/sdk.ts"
+      ],
+      "@aifudogs/gateway-http": [
+        "./packages/http/src/index.ts"
+      ],
+      "@aifudogs/gateway-provider": [
+        "./packages/provider/src/index.ts"
+      ],
+      "@aifudogs/gateway-registry": [
+        "./packages/registry/src/index.ts"
+      ],
+      "@aifudogs/gateway-routing": [
+        "./packages/routing/src/index.ts"
+      ],
+      "@aifudogs/gateway-llm-adapter": [
+        "./packages/llm-adapter/src/index.ts"
+      ],
+      "@aifudogs/gateway-identity": [
+        "./packages/identity/src/index.ts"
+      ],
+      "@aifudogs/gateway-accounting": [
+        "./packages/accounting/src/index.ts"
+      ],
+      "@aifudogs/gateway-cache": [
+        "./packages/cache/src/index.ts"
+      ],
+      "@aifudogs/gateway-compression": [
+        "./packages/compression/src/index.ts"
+      ],
+      "@aifudogs/gateway-tokenizer": [
+        "./packages/tokenizer/src/index.ts"
+      ],
+      "@aifudogs/gateway-cli": [
+        "./packages/cli/src/main.ts"
+      ],
+      "@aifudogs/gateway-i18n/sync": [
+        "./packages/i18n/src/sync.ts"
+      ],
+      "@aifudogs/gateway-i18n": [
+        "./packages/i18n/src/index.ts"
+      ],
+      "@aifudogs/gateway-policy": [
+        "./packages/policy/src/index.ts"
+      ],
+      "@aifudogs/gateway-control": [
+        "./packages/control/src/index.ts"
+      ],
+      "@aifudogs/gateway-audit": [
+        "./packages/audit/src/index.ts"
+      ],
+      "@aifudogs/gateway-distribution": [
+        "./packages/distribution/src/index.ts"
+      ]
+    }
+  }
+}

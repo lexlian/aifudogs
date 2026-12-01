@@ -1,0 +1,3122 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "aifudogs admin API",
+    "version": "0.0.1",
+    "description": "The data-plane and control-plane surface. The console client is generated from this document (D24)."
+  },
+  "paths": {
+    "/v1/chat/completions": {
+      "post": {
+        "operationId": "chatCompletion",
+        "summary": "Create a chat completion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A completion or an SSE stream"
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "operationId": "listModels",
+        "summary": "List the models this tenant may use",
+        "responses": {
+          "200": {
+            "description": "An OpenAI-compatible model list"
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "description": "Alive"
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "ready",
+        "summary": "Readiness",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Not ready"
+          }
+        }
+      }
+    },
+    "/admin/api/status": {
+      "get": {
+        "operationId": "adminStatus",
+        "summary": "The console status snapshot",
+        "responses": {
+          "200": {
+            "description": "A status snapshot"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org": {
+      "get": {
+        "operationId": "getOrg",
+        "summary": "Read the org tree",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/units": {
+      "get": {
+        "operationId": "listOrgUnits",
+        "summary": "List every org unit with its parent and materialized path",
+        "responses": {
+          "200": {
+            "description": "The org tree as flat units in path order"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrgUnit",
+        "summary": "Create an org unit of any kind",
+        "responses": {
+          "200": {
+            "description": "The unit with its path"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/units/children": {
+      "get": {
+        "operationId": "listOrgUnitChildren",
+        "summary": "List one level of org units under a parent, with child counts",
+        "parameters": [
+          {
+            "name": "parentId",
+            "in": "query",
+            "required": false,
+            "description": "The parent unit id; omit for the organizational root.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 100 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One level of units and the total at that level"
+          },
+          "400": {
+            "description": "The parent id or paging arguments are invalid"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/units/search": {
+      "get": {
+        "operationId": "searchOrgUnits",
+        "summary": "Search org units by name or materialized path",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Keyword; at least three non-whitespace characters.",
+            "schema": { "type": "string", "minLength": 3 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching units in path order and the total number of matches"
+          },
+          "400": {
+            "description": "The keyword is shorter than three characters"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/departments": {
+      "post": {
+        "operationId": "createDepartment",
+        "summary": "Create a department",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/departments/{id}": {
+      "patch": {
+        "operationId": "updateDepartment",
+        "summary": "Rename a department",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDepartment",
+        "summary": "Delete a department and its subtree",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/teams": {
+      "post": {
+        "operationId": "createTeam",
+        "summary": "Create a team",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/teams/{id}": {
+      "patch": {
+        "operationId": "updateTeam",
+        "summary": "Rename a team",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTeam",
+        "summary": "Delete a team and its subtree",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/projects": {
+      "post": {
+        "operationId": "createProject",
+        "summary": "Create a project",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/projects/{id}": {
+      "patch": {
+        "operationId": "updateProject",
+        "summary": "Rename a project",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "summary": "Delete a project and its subtree",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/applications": {
+      "post": {
+        "operationId": "createApplication",
+        "summary": "Create an application",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/applications/{id}": {
+      "patch": {
+        "operationId": "updateApplication",
+        "summary": "Rename an application",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteApplication",
+        "summary": "Delete an application",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/cost-centres": {
+      "get": {
+        "operationId": "listCostCentres",
+        "summary": "List cost centres",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCostCentre",
+        "summary": "Create a cost centre",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/users": {
+      "post": {
+        "operationId": "createConsoleUser",
+        "summary": "Create a SCIM user, grant a console role and mint a one-time sign-in token",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/users/{principalId}/revoke": {
+      "post": {
+        "operationId": "revokeConsoleUser",
+        "summary": "Revoke a principal status (not a delegation)",
+        "parameters": [
+          {
+            "name": "principalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/delegations": {
+      "get": {
+        "operationId": "listDelegations",
+        "summary": "List delegations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDelegation",
+        "summary": "Create a delegation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/delegations/{id}": {
+      "delete": {
+        "operationId": "deleteDelegation",
+        "summary": "Revoke one delegation, invalidate its principal's sessions, and refresh the signed policy bundle",
+        "description": "Idempotent. Returns 200 with deleted=true when the grant is removed, or deleted=false when it is already absent. A no-op includes the current bundle when policy distribution is configured and does not recompile policy or revoke sessions.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/audit": {
+      "get": {
+        "operationId": "queryAudit",
+        "summary": "Query the admin audit trail",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "queryAuditWithFilter",
+        "summary": "Query the admin audit trail with a body",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/audit/verify": {
+      "post": {
+        "operationId": "verifyAuditChain",
+        "summary": "Verify an audit chain against its published checkpoint",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chainId": {
+                    "type": "string"
+                  },
+                  "expectedHead": {
+                    "description": "Diagnostic only: a request-pinned head is reported in the verdict but is never an anchor for `valid: true`. Without a witness copy the verdict is `truncation: unknown` with `valid: false`.",
+                    "type": "object",
+                    "properties": {
+                      "seq": {
+                        "type": "integer"
+                      },
+                      "hash": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The integrity and truncation verdicts, with counts and hashes only. `valid` is true only when `integrity` is `verified` and `truncation` is `none` against an independent witness copy. An unanchored, local-only or request-pinned chain reports `truncation: unknown` with `valid: false` even when integrity is verified.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuditVerification" }
+              }
+            }
+          },
+          "400": {
+            "description": "A malformed chain id or pinned head"
+          },
+          "403": {
+            "description": "The caller lacks audit:verify"
+          },
+          "501": {
+            "description": "No audit chain is configured for verification"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/audit/export": {
+      "post": {
+          "operationId": "exportAuditPack",
+          "summary": "Export a bounded, signed evidence pack",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "last": { "type": "integer", "description": "Last N records (1..100000)" },
+                    "days": { "type": "integer", "description": "Records from the last N days (1..3650)" },
+                    "from": { "type": "integer", "description": "Inclusive first sequence" },
+                    "to": { "type": "integer", "description": "Inclusive last sequence" }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "A signed ZIP pack, base64-encoded for the JSON admin API",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": ["format", "filename", "base64", "bytes", "records", "signed", "window"],
+                    "properties": {
+                      "format": { "const": "zip" },
+                      "filename": { "type": "string" },
+                      "base64": { "type": "string" },
+                      "bytes": { "type": "integer" },
+                      "records": { "type": "integer" },
+                      "signed": { "type": "boolean" },
+                      "kid": { "type": "string" },
+                      "window": { "type": "string" },
+                      "warning": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            },
+            "400": { "description": "A malformed window" },
+            "403": { "description": "The caller lacks audit:read" },
+            "501": { "description": "No evidence export is configured" }
+          }
+        }
+      },
+    "/admin/api/admin/egress": {
+      "get": {
+        "operationId": "searchEgress",
+        "summary": "Search the data plane's guardrail decisions",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Free text; every whitespace-separated term must match one field" },
+          { "name": "status", "in": "query", "schema": { "type": "string" }, "description": "Comma-separated: blocked, revised, monitored, clean" },
+          { "name": "since", "in": "query", "schema": { "type": "string", "format": "date-time" }, "description": "Inclusive lower bound on the record instant" },
+          { "name": "until", "in": "query", "schema": { "type": "string", "format": "date-time" }, "description": "Exclusive upper bound on the record instant" },
+          { "name": "key", "in": "query", "schema": { "type": "string" }, "description": "The credential id, or the request actor when no key id was recorded" },
+          { "name": "model", "in": "query", "schema": { "type": "string" }, "description": "The requested or the served model" },
+          { "name": "rule", "in": "query", "schema": { "type": "string" }, "description": "A rule id in the decision" },
+          { "name": "surface", "in": "query", "schema": { "type": "string", "enum": ["egressGuard", "streamChunk"] } },
+          { "name": "degraded", "in": "query", "schema": { "type": "boolean" }, "description": "Only decisions where a detector could not be evaluated" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest matching decisions, with the match and scan counts"
+          },
+          "400": {
+            "description": "A malformed filter"
+          },
+          "403": {
+            "description": "The caller lacks audit:read"
+          },
+          "501": {
+            "description": "No data-plane audit chain is attached to this control plane"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/egress/{seq}": {
+      "get": {
+        "operationId": "readEgressRecord",
+        "summary": "Read one guardrail decision and its request record",
+        "parameters": [
+          { "name": "seq", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The typed decision, plus the raw record with its hashes and retained text"
+          },
+          "400": {
+            "description": "The sequence is not a positive integer"
+          },
+          "403": {
+            "description": "The caller lacks audit:read"
+          },
+          "404": {
+            "description": "No egress record at that position for this organization"
+          },
+          "501": {
+            "description": "No data-plane audit chain is attached to this control plane"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/scim/Users": {
+      "get": {
+        "operationId": "listScimUsers",
+        "summary": "List SCIM users",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createScimUser",
+        "summary": "Create a SCIM user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/scim/Users/{id}": {
+      "get": {
+        "operationId": "getScimUser",
+        "summary": "Read a SCIM user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchScimUser",
+        "summary": "Patch a SCIM user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteScimUser",
+        "summary": "Delete a SCIM user",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/scim/Groups": {
+      "get": {
+        "operationId": "listScimGroups",
+        "summary": "List SCIM groups",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createScimGroup",
+        "summary": "Create a SCIM group",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/scim/Groups/{id}": {
+      "get": {
+        "operationId": "getScimGroup",
+        "summary": "Read a SCIM group",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchScimGroup",
+        "summary": "Patch a SCIM group",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteScimGroup",
+        "summary": "Delete a SCIM group",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets": {
+      "get": {
+        "operationId": "readBudgets",
+        "summary": "Read budgets, tags, limits, rate limits, and exceptions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/version": {
+      "get": {
+        "operationId": "readBudgetVersion",
+        "summary": "Read the budget config generation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/snapshot": {
+      "get": {
+        "operationId": "readBudgetSnapshot",
+        "summary": "Read the signed budget snapshot",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/snapshot/verify": {
+      "post": {
+        "operationId": "verifyBudgetSnapshot",
+        "summary": "Verify the signed budget snapshot",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/tags": {
+      "get": {
+        "operationId": "listBudgetTags",
+        "summary": "List budget tags",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBudgetTag",
+        "summary": "Create a budget tag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/tags/{id}": {
+      "delete": {
+        "operationId": "deleteBudgetTag",
+        "summary": "Delete a budget tag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/limits": {
+      "get": {
+        "operationId": "listBudgetLimits",
+        "summary": "List budget limits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBudgetLimit",
+        "summary": "Create a budget limit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/consumption": {
+      "get": {
+        "operationId": "readBudgetConsumption",
+        "summary": "Sum shipped usage per budget limit for the window the data plane enforces",
+        "parameters": [
+          {
+            "name": "window",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "5hour",
+                "daily",
+                "monthly"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One entry per configured limit: windowStart, spentMicros, requests"
+          },
+          "403": {
+            "description": "The caller lacks budget:read"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/limits/{id}": {
+      "patch": {
+        "operationId": "updateBudgetLimit",
+        "summary": "Update a budget limit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteBudgetLimit",
+        "summary": "Delete a budget limit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/exceptions": {
+      "get": {
+        "operationId": "listBudgetExceptions",
+        "summary": "List budget exceptions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBudgetException",
+        "summary": "Create a budget exception",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/exceptions/{id}": {
+      "delete": {
+        "operationId": "deleteBudgetException",
+        "summary": "Delete a budget exception",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/service-accounts/revoke": {
+      "post": {
+        "operationId": "revokeServiceAccount",
+        "summary": "Revoke a service-account assertion",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/service-accounts/revocations": {
+      "get": {
+        "operationId": "listServiceAccountRevocations",
+        "summary": "List service-account revocations",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/usage": {
+      "get": {
+        "operationId": "readUsageCount",
+        "summary": "Count shipped usage rows and bound their request times",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": { "type": "integer" },
+                    "createdAt": { "type": "string", "format": "date-time", "nullable": true },
+                    "updatedAt": { "type": "string", "format": "date-time", "nullable": true }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ingestUsage",
+        "summary": "Ship usage rows",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/usage/breakdown": {
+      "get": {
+        "operationId": "spendBreakdown",
+        "summary": "Read actual spending over one fixed window, by org unit, budget tag, API key and model",
+        "description": "The window is `[computedAt - duration, computedAt]` on the control plane's clock, keyed on the usage row's `completed_at`. Names and org paths come from the live org tree and registries; an unresolvable name falls back to its id. A request carrying N budget tags contributes in full to each of the N tag rows, and the four views overlap — they are dimension views, never a partition, and must not be summed. Empty views are empty arrays rather than fabricated zeros. Scoped to the caller's effective org subtree; requires `usage:read`.",
+        "parameters": [
+          {
+            "name": "window",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "5m",
+                "1h",
+                "1d",
+                "1w"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The four spend dimensions for the window",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "window": {
+                      "type": "string",
+                      "enum": [
+                        "1m",
+                        "5m",
+                        "1h",
+                        "1d",
+                        "1w"
+                      ]
+                    },
+                    "computedAt": { "type": "string", "format": "date-time" },
+                    "orgUnits": { "type": "array", "items": { "$ref": "#/components/schemas/SpendBreakdownRow" } },
+                    "budgetTags": { "type": "array", "items": { "$ref": "#/components/schemas/SpendBreakdownRow" } },
+                    "apiKeys": { "type": "array", "items": { "$ref": "#/components/schemas/SpendBreakdownRow" } },
+                    "models": { "type": "array", "items": { "$ref": "#/components/schemas/SpendBreakdownRow" } }
+                  },
+                  "required": ["window", "computedAt", "orgUnits", "budgetTags", "apiKeys", "models"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The window is missing or is not one of 1m, 5m, 1h, 1d or 1w"
+          },
+          "403": {
+            "description": "The caller lacks usage:read"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/usage/compression": {
+      "get": {
+        "operationId": "readCompressionSavings",
+        "summary": "Read a month's compression savings from the ledger",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/telemetry/live": {
+      "get": {
+        "operationId": "readLiveTelemetry",
+        "summary": "Read the data plane's latest request-path telemetry snapshot",
+        "description": "The snapshot the data plane publishes every 5 s. It is ephemeral control-plane state: before the first publish the route answers 501 and the console falls back to the catalog copy. Reuses the `policy:read` capability.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "telemetry": { "type": "object", "description": "The data plane's telemetrySnapshot() payload; the console mirrors its shape in api.ts." }
+                  },
+                  "required": ["telemetry"]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "No live snapshot has been published yet"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishLiveTelemetry",
+        "summary": "Publish a fresh request-path telemetry snapshot",
+        "description": "High-frequency machine route: it emits `telemetry.updated` with the payload instead of the generic `admin.changed` notice and is not written to the admin audit trail. Reuses the `usage:write` capability, like the telemetry-hours bridge.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "telemetry": { "type": "object", "description": "The data plane's telemetrySnapshot() payload; the console mirrors its shape in api.ts." }
+                },
+                "required": ["telemetry"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "telemetry": { "type": "object", "description": "The data plane's telemetrySnapshot() payload; the console mirrors its shape in api.ts." }
+                  },
+                  "required": ["telemetry"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api/admin/telemetry/hours": {
+      "get": {
+        "operationId": "readTelemetryHours",
+        "summary": "Read persisted request-path hours for the 1d/1w windows",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive ISO 8601 lower bound on the hour start; all retained rows when absent.",
+            "schema": { "type": "string", "format": "date-time" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "hours": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/TelemetryHour" }
+                    }
+                  },
+                  "required": ["hours"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "saveTelemetryHours",
+        "summary": "Upsert the hours the data plane retired, then prune to the retention",
+        "description": "Idempotent per (organization, hour start, phase). The body is bounded to at most 1000 hours and 100 phases per hour. Reuses the `usage:write` capability; a repeat after an outage replaces the earlier tally.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hours": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": { "$ref": "#/components/schemas/TelemetryHour" }
+                  }
+                },
+                "required": ["hours"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "accepted": { "type": "integer", "description": "Phase rows written." } },
+                  "required": ["accepted"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The batch was malformed or exceeded a bound"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/close": {
+      "post": {
+        "operationId": "closeChargebackPeriod",
+        "summary": "Close a chargeback period",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/statements": {
+      "get": {
+        "operationId": "listChargebackStatements",
+        "summary": "List closed statements",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/reconciliations": {
+      "get": {
+        "operationId": "listReconciliations",
+        "summary": "Read the newest reconciliation and the current price freeze",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "The caller may not read usage"
+          },
+          "501": {
+            "description": "Invoice reconciliation is not configured"
+          }
+        }
+      },
+      "post": {
+        "operationId": "runReconciliation",
+        "summary": "Reconcile a closed month against the provider invoice",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The invoice or period is malformed"
+          },
+          "403": {
+            "description": "The caller may not write usage"
+          },
+          "501": {
+            "description": "Invoice reconciliation is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/reconciliations/{id}": {
+      "get": {
+        "operationId": "readReconciliation",
+        "summary": "Read the newest reconciliation for a month",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "The caller may not read usage"
+          },
+          "501": {
+            "description": "Invoice reconciliation is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/reconciliations/accept": {
+      "post": {
+        "operationId": "acceptReconciliation",
+        "summary": "Clear a price-write freeze with attribution",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "403": {
+            "description": "The caller may not write usage"
+          },
+          "501": {
+            "description": "Invoice reconciliation is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/statements/{id}": {
+      "get": {
+        "operationId": "readChargebackStatement",
+        "summary": "Read a closed statement",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/statements/{id}/focus": {
+      "get": {
+        "operationId": "readChargebackFocus",
+        "summary": "Export a statement as FOCUS CSV",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/statements/{id}/xlsx": {
+      "get": {
+        "operationId": "readChargebackXlsx",
+        "summary": "Download a statement as XLSX",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/chargeback/statements/{id}/pdf": {
+      "get": {
+        "operationId": "readChargebackPdf",
+        "summary": "Download a statement as PDF",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/keys": {
+      "get": {
+        "operationId": "listKeys",
+        "summary": "List virtual keys",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "issueKey",
+        "summary": "Issue a virtual key",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/keys/{id}": {
+      "patch": {
+        "operationId": "updateKey",
+        "summary": "Update a virtual key",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/keys/{id}/rotate": {
+      "post": {
+        "operationId": "rotateKey",
+        "summary": "Rotate a virtual key",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/keys/{id}/revoke": {
+      "post": {
+        "operationId": "revokeKey",
+        "summary": "Revoke a virtual key",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/session": {
+      "get": {
+        "operationId": "readSession",
+        "summary": "Read the caller and capabilities",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "bootstrapSession",
+        "summary": "Exchange a loopback admin token for a cookie session",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The HttpOnly session cookie and the CSRF cookie were set"
+          },
+          "401": {
+            "description": "The bootstrap token is invalid, or this listener is not loopback-bound"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "signOut",
+        "summary": "Revoke the server session and clear its cookies",
+        "responses": {
+          "204": {
+            "description": "Signed out"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/credential": {
+      "get": {
+        "operationId": "readCredential",
+        "summary": "Read whether the caller has a locally stored console credential",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "The session cookie is missing or stale"
+          }
+        }
+      },
+      "post": {
+        "operationId": "changeCredential",
+        "summary": "Set a new console credential for the caller",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "credential": {
+                    "type": "string"
+                  },
+                  "confirm": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "credential",
+                  "confirm"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The credential was replaced; only its hash is stored"
+          },
+          "400": {
+            "description": "The credential fails the strength policy or the confirmation does not match"
+          },
+          "401": {
+            "description": "The session cookie is missing or stale"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/events": {
+      "get": {
+        "operationId": "readAdminEvents",
+        "summary": "Stream control-plane change notifications as SSE",
+        "responses": {
+          "200": {
+            "description": "text/event-stream; each event invalidates the console queries"
+          },
+          "401": {
+            "description": "The session cookie is missing or stale"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/guardrail": {
+      "get": {
+        "operationId": "readGuardrail",
+        "summary": "Read the content-egress guardrail policy",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "operationId": "writeGuardrail",
+        "summary": "Replace the content-egress guardrail policy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/settings": {
+      "get": {
+        "operationId": "readSettings",
+        "summary": "Read the redacted settings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "The console-facing DeploymentSettings shape. `console` is resolved by the control plane, not by the browser.",
+                  "properties": {
+                    "console": {
+                      "type": "object",
+                      "properties": {
+                        "gates": {
+                          "type": "object",
+                          "description": "The resolved gate line (windowSeconds, basis, thresholds, minSamples).",
+                          "properties": {
+                            "windowSeconds": { "type": "integer" },
+                            "basis": { "type": "string", "enum": ["fault", "refusal"] },
+                            "thresholds": {
+                              "type": "object",
+                              "properties": {
+                                "healthyMax": { "type": "number" },
+                                "watchMax": { "type": "number" }
+                              }
+                            },
+                            "minSamples": { "type": "integer" }
+                          }
+                        },
+                        "telemetry": {
+                          "type": "object",
+                          "description": "The resolved request-path retention split.",
+                          "properties": {
+                            "minuteBuckets": { "type": "integer", "default": 60, "description": "One-minute buckets kept in the data plane's in-memory ring." },
+                            "hourBuckets": { "type": "integer", "default": 168, "description": "Hour rows retained in the control plane's SQLite store." }
+                          },
+                          "required": ["minuteBuckets", "hourBuckets"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api/admin/catalog": {
+      "get": {
+        "operationId": "readCatalog",
+        "summary": "Read the data-plane catalog snapshot",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Retired: use POST /admin/api/admin/runtime-report",
+        "deprecated": true,
+        "responses": {
+          "410": {
+            "description": "gone; the authoritative runtime report is POST /admin/api/admin/runtime-report"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/price-catalog": {
+      "get": {
+        "operationId": "readPriceCatalog",
+        "summary": "Read the active price catalog section (generation, source, freshness)",
+        "responses": {
+          "200": {
+            "description": "The active catalog section with the active/loaded generation split and publication provenance; source and provenance are absent when none was published",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PriceCatalogStatus" }
+              }
+            }
+          },
+          "501": {
+            "description": "The control plane has no price catalog section (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/price-catalog/publish": {
+      "post": {
+        "operationId": "publishPriceCatalog",
+        "summary": "Publish the authored price-catalog draft as the active generation (audited)",
+        "description": "Moves the draft to active in one transaction and, in bundle mode, compiles and activates a new signed bundle carrying the published catalog. The draft survives. Prices never move on the request path; the fleet picks them up at the next bundle activation.",
+        "responses": {
+          "200": {
+            "description": "The active catalog after publication, with provenance",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PriceCatalogStatus" }
+              }
+            }
+          },
+          "400": { "description": "There is no price catalog draft to publish" },
+          "403": { "description": "The caller lacks registry:write" },
+          "409": { "description": "A publish is in flight (publish_in_progress)" },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      }
+    },
+    "/admin/api/admin/pricing/settings": {
+      "get": {
+        "operationId": "readPricingSettings",
+        "summary": "Read the effective pricing settings (config seed plus console override)",
+        "responses": {
+          "200": {
+            "description": "The effective currency settings and the effective exchange-rate source",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PricingSettings" }
+              }
+            }
+          },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      },
+      "put": {
+        "operationId": "writePricingSettings",
+        "summary": "Override the currency and/or the exchange rate (never publishes)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Only the supplied fields change. A rate is quoted against `baseCurrency`; omitting it keeps the current one.",
+                "properties": {
+                  "currency": { "type": "string", "enum": ["USD", "CNY"] },
+                  "exchange": { "type": "number", "exclusiveMinimum": 0, "description": "Quote units per one unit of baseCurrency." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The settings after the override, with `source: manual` when a rate was set",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PricingSettings" }
+              }
+            }
+          },
+          "400": { "description": "The currency is not configured or the rate is not positive" },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      }
+    },
+    "/admin/api/admin/price-sources": {
+      "get": {
+        "operationId": "listPriceSources",
+        "summary": "List the declared price sources with acquisition state and counts",
+        "responses": {
+          "200": {
+            "description": "One row per declared source. `models`/`prices` are null until the source was acquired; active-but-empty is 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": { "type": "string", "enum": ["local"], "description": "Sources are local declarations, never a remote browser fetch." },
+                    "sources": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/PriceSourceView" }
+                    }
+                  },
+                  "required": ["mode", "sources"]
+                }
+              }
+            }
+          },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      }
+    },
+    "/admin/api/admin/pricing/source": {
+      "post": {
+        "operationId": "activatePriceSource",
+        "summary": "Select one declared source (audited; never publishes)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "sourceId": { "type": "string", "description": "A declared id or `seed`." } },
+                "required": ["sourceId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new selection and the generation, which activation does not change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": { "type": "string" },
+                    "generation": { "type": "integer", "minimum": 0 },
+                    "authoredFrom": { "type": "string", "description": "The previous selection, when this call changed it." }
+                  },
+                  "required": ["sourceId", "generation"]
+                }
+              }
+            }
+          },
+          "400": { "description": "The source id is unknown" },
+          "403": { "description": "The caller lacks registry:write" },
+          "409": { "description": "A publish is in flight (publish_in_progress)" }
+        }
+      }
+    },
+    "/admin/api/admin/price-catalog/sync": {
+      "post": {
+        "operationId": "syncPriceCatalog",
+        "summary": "Fill the authored price-catalog draft from the selected source (never publishes)",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "convert": { "type": "boolean", "description": "Also write a frozen calculated list in the global currency and point billingCurrency at it." },
+                  "overwriteProtected": { "type": "boolean", "description": "Allow overwriting manual/registry/pinned lists. Off by default." },
+                  "skus": { "type": "array", "items": { "type": "string" }, "description": "Limit the sync to these SKUs; other items are carried forward." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What the draft now holds. `generation` is unchanged; publication is a separate act.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PriceCatalogSyncResult" }
+              }
+            }
+          },
+          "400": { "description": "The selected source has no document, or conversion has no usable rate" },
+          "403": { "description": "The caller lacks registry:write" },
+          "409": { "description": "A publish is in flight (publish_in_progress)" }
+        }
+      }
+    },
+    "/admin/api/admin/price-catalog/draft": {
+      "put": {
+        "operationId": "savePriceCatalogDraft",
+        "summary": "Save console row edits into the authored price-catalog draft (never publishes)",
+        "description": "Validates the console-mapped price lists, replaces the draft items and keeps the draft generation plus any provenance the caller does not supply. The active row and the billed generation are untouched; publishing is a separate act.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SavePriceCatalogDraftRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The unchanged draft generation and the number of saved items",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SavePriceCatalogDraftResult" }
+              }
+            }
+          },
+          "400": { "description": "An item is invalid (invalid_request)" },
+          "403": { "description": "The caller lacks registry:write" },
+          "409": { "description": "A publish is in flight (publish_in_progress)" },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      }
+    },
+    "/admin/api/admin/price-catalog/source-rates": {
+      "get": {
+        "operationId": "readPriceSourceRates",
+        "summary": "Read one model's rates from a named price source, without changing the draft",
+        "description": "Used by the inline editor's Update action. `state` distinguishes a source with no acquired document (`unavailable`), a source that does not price this SKU (`unpriced`), and real numbers (`priced`). The returned currency is the source document's currency, never a converted guess.",
+        "parameters": [
+          { "name": "source", "in": "query", "required": true, "schema": { "type": "string" }, "description": "A source declared in pricing.sources." },
+          { "name": "sku", "in": "query", "required": true, "schema": { "type": "string" }, "description": "The registry SKU to look up." }
+        ],
+        "responses": {
+          "200": {
+            "description": "The source's rates for this model, or an explicit absence state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": { "type": "string" },
+                    "sku": { "type": "string" },
+                    "currency": { "type": "string", "enum": ["USD", "CNY"] },
+                    "state": { "type": "string", "enum": ["priced", "unpriced", "unavailable"] },
+                    "kind": { "type": "string", "enum": ["website", "file", "registry"] },
+                    "rates": { "type": "object", "additionalProperties": { "type": "number" } },
+                    "version": { "type": "string" },
+                    "digest": { "type": "string" }
+                  },
+                  "required": ["sourceId", "sku", "currency", "state"]
+                }
+              }
+            }
+          },
+          "400": { "description": "The source is unknown or sku is empty" },
+          "403": { "description": "The caller lacks price:read" },
+          "501": { "description": "The pricing backend is not configured (not_configured)" }
+        }
+      }
+    },
+    "/admin/api/admin/runtime-report": {
+      "post": {
+        "operationId": "reportCatalog",
+        "summary": "Report the data-plane runtime facts (authoritative catalog snapshot writer)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "409": {
+            "description": "The price catalog is frozen by an unreconciled invoice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/api/admin/cache/lint": {
+      "post": {
+        "operationId": "lintCache",
+        "summary": "Lint a prompt template's stable prefix for volatile tokens",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The body carries no text to lint"
+          },
+          "501": {
+            "description": "The linter is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/cache/economics": {
+      "get": {
+        "operationId": "readCacheEconomics",
+        "summary": "Cache break-even economics for a prefix at a model's rate card",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "description": "The model cannot be priced or the query is malformed"
+          },
+          "501": {
+            "description": "No registry bundle has been published"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/policy/bundle": {
+      "get": {
+        "operationId": "readPolicyBundle",
+        "summary": "Read the signed policy bundle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/policy/recompile": {
+      "post": {
+        "operationId": "recompilePolicy",
+        "summary": "Recompile and publish the policy bundle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/policy/stream": {
+      "get": {
+        "operationId": "streamPolicyBundles",
+        "summary": "Stream signed policy bundles (SSE)",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/rate-limits": {
+      "get": {
+        "operationId": "listRateLimits",
+        "summary": "List RPM/TPM rate limits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createRateLimit",
+        "summary": "Create an RPM/TPM rate limit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/budgets/rate-limits/{id}": {
+      "patch": {
+        "operationId": "updateRateLimit",
+        "summary": "Update an RPM/TPM rate limit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRateLimit",
+        "summary": "Delete an RPM/TPM rate limit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/kinds": {
+      "get": {
+        "operationId": "listOrgKinds",
+        "summary": "List the org-unit kinds this tenant defines",
+        "responses": {
+          "200": {
+            "description": "The kind registry"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createOrgKind",
+        "summary": "Define an org-unit kind",
+        "responses": {
+          "200": {
+            "description": "The defined kind"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/kinds/{kind}": {
+      "patch": {
+        "operationId": "updateOrgKind",
+        "summary": "Change a kind's allowed parents, rank or segment",
+        "responses": {
+          "200": {
+            "description": "The updated kind"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteOrgKind",
+        "summary": "Delete a kind no node uses",
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/org/units/{id}": {
+      "patch": {
+        "operationId": "updateOrgUnit",
+        "summary": "Rename an org unit",
+        "responses": {
+          "200": {
+            "description": "The renamed unit"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteOrgUnit",
+        "summary": "Delete or deactivate an org unit",
+        "responses": {
+          "200": {
+            "description": "Deleted or deactivated"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/bundle": {
+      "get": {
+        "operationId": "readRegistryBundle",
+        "summary": "Read the current signed registry generation",
+        "responses": {
+          "200": {
+            "description": "The signed registry bundle; the console reads its generation"
+          },
+          "501": {
+            "description": "Registry distribution is not configured, or no bundle has been published (not_configured)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishRegistryBundle",
+        "summary": "Publish a complete registry source as a new signed generation",
+        "responses": {
+          "200": {
+            "description": "The accepted generation"
+          },
+          "400": {
+            "description": "The candidate is malformed or the registry validator refused it"
+          },
+          "501": {
+            "description": "No Ed25519 registry publisher is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/draft": {
+      "get": {
+        "operationId": "readRegistryDraft",
+        "summary": "Read the saved registry authoring draft",
+        "description": "The Direct models table's working copy, persisted so a reload keeps the edits and their per-model update times. A draft is unvalidated by design; only a publish validates it. Returns null when no draft has been saved.",
+        "responses": {
+          "200": {
+            "description": "The saved draft, or null when none exists"
+          }
+        }
+      },
+      "put": {
+        "operationId": "saveRegistryDraft",
+        "summary": "Replace the saved registry authoring draft",
+        "description": "Stores the models the console sends and stamps the ids the caller reports as changed. It does not publish and does not validate the models; a successful publish clears the draft.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "models"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "models": {
+                    "type": "array",
+                    "maxItems": 5000,
+                    "description": "The draft models, exactly as the console holds them.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  },
+                  "changed": {
+                    "type": "array",
+                    "description": "Model ids the operator changed in this save.",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored draft with its per-model update times"
+          },
+          "400": {
+            "description": "The draft body is malformed (invalid_request)"
+          },
+          "501": {
+            "description": "Draft persistence is not configured (not_configured)"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearRegistryDraft",
+        "summary": "Discard the saved registry authoring draft",
+        "description": "Drops the working copy without touching the published generation. A successful publish clears it server-side as well.",
+        "responses": {
+          "200": {
+            "description": "Whether a draft was cleared"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/provider-models": {
+      "post": {
+        "operationId": "discoverProviderModels",
+        "summary": "List the models behind an OpenAI-compatible provider endpoint",
+        "description": "The control plane resolves the credential reference server-side and calls the provider's /models endpoint. The browser never talks to the provider directly. Discovery returns ids only and infers no capabilities.",
+        "responses": {
+          "200": {
+            "description": "The provider's model ids and the ids-only warning"
+          },
+          "400": {
+            "description": "The endpoint or credential reference is malformed (invalid_request)"
+          },
+          "501": {
+            "description": "No provider-model discovery port is configured (not_configured)"
+          },
+          "502": {
+            "description": "The provider endpoint refused or timed out (upstream_error)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/provider-health": {
+      "post": {
+        "operationId": "probeProviderHealth",
+        "summary": "Probe one provider's runtime health from the server side",
+        "description": "The browser names only a provider id; the composition root resolves it against the loaded registry and dials the configured health path directly with a fresh (uncached) probe. No URL is accepted from the request. An unknown provider, or one with no baseUrl or probe config, answers 501 rather than a fabricated state.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "provider"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The provider id from the loaded registry. Only an id crosses the wire — never a URL."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The observed state, with detail, checkedAt, required and optional latencyMs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "provider",
+                    "state",
+                    "detail",
+                    "checkedAt",
+                    "required"
+                  ],
+                  "properties": {
+                    "provider": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "loading",
+                        "unreachable",
+                        "skipped"
+                      ]
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "latencyMs": {
+                      "type": "number",
+                      "description": "Round-trip time in milliseconds when a request was made."
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is malformed or names no provider (invalid_request)"
+          },
+          "501": {
+            "description": "No health-probe port is configured, or the provider has no baseUrl or probe config (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/virtual-models": {
+      "get": {
+        "operationId": "listRegistryVirtualModels",
+        "summary": "List the virtual models the loaded registry declares, with each VM's referencing-key count",
+        "responses": {
+          "200": {
+            "description": "The virtual models, in declaration order, each with its entries, upstreamRouting, disabled flag and the number of keys that hold its ref; maxAttempts is present only when the VM declares one"
+          },
+          "501": {
+            "description": "No virtual-model catalogue is configured (not_configured)"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createRegistryVirtualModel",
+        "summary": "Create a virtual model as a new signed registry generation",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "models"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "A lower-case, slash-free id, unique in the first-segment namespace; `v_` is the convention and legacy `grp_` ids are valid. Case is folded to lower-case."
+                  },
+                  "models": {
+                    "type": "array",
+                    "description": "The virtual model's ordered entries; at least one, one per model id.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "model"
+                      ],
+                      "properties": {
+                        "model": {
+                          "type": "string"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "upstreamRouting": {
+                    "type": "object",
+                    "description": "How a VM address selects its first model. `disabled` turns rotation off and leaves failover on.",
+                    "properties": {
+                      "strategy": {
+                        "type": "string",
+                        "enum": [
+                          "disabled",
+                          "round_robin"
+                        ],
+                        "default": "disabled"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "The emergency stop; a disabled VM refuses at request time with 403 virtual_model_disabled."
+                  },
+                  "maxAttempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "description": "The pair-attempt cap; default is the eligible pair count, capped at 10."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The accepted generation and the published virtual model, in the shape a VM read returns without the impact table"
+          },
+          "400": {
+            "description": "The candidate is malformed, or the registry validator refused it: details.code is virtual_model_exists, virtual_model_requires_members or invalid_virtual_model_id, otherwise the validator's message names the unknown model, the provider that is not a target, the duplicate model entry, the unknown strategy or the out-of-range maxAttempts"
+          },
+          "403": {
+            "description": "policy:write at the organization root is not granted (role_lacks_permission, or virtual_model_requires_org_root for a delegated admin)"
+          },
+          "501": {
+            "description": "No catalogue or no Ed25519 registry publisher is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/registry/virtual-models/{id}": {
+      "get": {
+        "operationId": "getRegistryVirtualModel",
+        "summary": "Read one virtual model and the impact of its live membership on the keys that reference it",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The virtual model, its referencing-key count, the aggregate impact, and one row per referencing key with the pairs and operations it keeps"
+          },
+          "404": {
+            "description": "No such virtual model (not_found)"
+          },
+          "501": {
+            "description": "No virtual-model catalogue is configured (not_configured)"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateRegistryVirtualModel",
+        "summary": "Edit a virtual model as a new signed registry generation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "models": {
+                    "type": "array",
+                    "description": "The virtual model's ordered entries; replaces the published list.",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "model"
+                      ],
+                      "properties": {
+                        "model": {
+                          "type": "string"
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "upstreamRouting": {
+                    "type": "object",
+                    "description": "How a VM address selects its first model. `disabled` turns rotation off and leaves failover on.",
+                    "properties": {
+                      "strategy": {
+                        "type": "string",
+                        "enum": [
+                          "disabled",
+                          "round_robin"
+                        ],
+                        "default": "disabled"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "disabled": {
+                    "type": "boolean",
+                    "description": "The emergency stop; a disabled VM refuses at request time with 403 virtual_model_disabled."
+                  },
+                  "maxAttempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "description": "The pair-attempt cap; default is the eligible pair count, capped at 10."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The accepted generation, the published virtual model, and the impact the write was judged on"
+          },
+          "400": {
+            "description": "The candidate is malformed, or it would leave a referencing key with no pair or no operation from that VM (empty_virtual_model_models / empty_virtual_model_operations), or newly empty a key (empty_key_models / empty_key_operations)"
+          },
+          "403": {
+            "description": "policy:write at the organization root is not granted (role_lacks_permission, or virtual_model_requires_org_root for a delegated admin)"
+          },
+          "404": {
+            "description": "No such virtual model (not_found)"
+          },
+          "501": {
+            "description": "No catalogue or no Ed25519 registry publisher is configured (not_configured)"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteRegistryVirtualModel",
+        "summary": "Delete a virtual model no key references, as a new signed registry generation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The accepted generation and the impact of the removal"
+          },
+          "400": {
+            "description": "A key still references the VM (details.code virtual_model_referenced, with count and keyIds), or the removal would newly empty a key (empty_key_models / empty_key_operations)"
+          },
+          "403": {
+            "description": "policy:write at the organization root is not granted (role_lacks_permission, or virtual_model_requires_org_root for a delegated admin)"
+          },
+          "404": {
+            "description": "No such virtual model (not_found)"
+          },
+          "501": {
+            "description": "No catalogue or no Ed25519 registry publisher is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle": {
+      "get": {
+        "operationId": "getGatewayBundle",
+        "summary": "Read the current signed GatewayConfigBundle envelope",
+        "responses": {
+          "200": {
+            "description": "The signed envelope: formatVersion, version, generation, compiledAt, kid, signature and the five sections with status, digest and applyClass"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:read is not granted"
+          },
+          "501": {
+            "description": "No gateway config bundle is active (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions": {
+      "get": {
+        "operationId": "listGatewayBundleVersions",
+        "summary": "Read the append-only bundle version history",
+        "responses": {
+          "200": {
+            "description": "History rows: version, state, generation, reason, authoredBy, confirmedBy, derivedFrom, createdAt and activatedAt"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:read is not granted"
+          },
+          "501": {
+            "description": "Bundle storage is not configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}": {
+      "get": {
+        "operationId": "getGatewayBundleVersion",
+        "summary": "Read one redacted bundle version document",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The version document with secret-looking values redacted"
+          },
+          "400": {
+            "description": "The version is not a positive integer"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:read is not granted"
+          },
+          "404": {
+            "description": "No such bundle version (not_found)"
+          },
+          "501": {
+            "description": "Bundle storage is not configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/mode": {
+      "get": {
+        "operationId": "getBundlePublishMode",
+        "summary": "Read the effective strict-version mode, its source and the bundle retention cap",
+        "responses": {
+          "200": {
+            "description": "The effective mode, source, lock, deployEnv and keepVersions (the Rollback window)"
+          },
+          "501": {
+            "description": "The bundle channel is not configured"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setBundlePublishMode",
+        "summary": "Persist the strict-version mode override (dev/test only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "strictVersionMode"
+                ],
+                "properties": {
+                  "strictVersionMode": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new effective mode"
+          },
+          "400": {
+            "description": "The mode is not a boolean or conflicts with approvals: two"
+          },
+          "403": {
+            "description": "Prod locks strict version mode on"
+          },
+          "501": {
+            "description": "The bundle channel is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/publish": {
+      "post": {
+        "operationId": "publishGatewayBundle",
+        "summary": "Compile, validate and activate one bundle in a single request",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "document": {
+                    "type": "object"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The activated version and generation"
+          },
+          "400": {
+            "description": "Validation, artifact, price-freeze or approval refusal"
+          },
+          "501": {
+            "description": "The bundle channel is not configured"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/drafts": {
+      "post": {
+        "operationId": "createGatewayBundleDraft",
+        "summary": "Compile and sign a new bundle draft from a managed document or a version to clone",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Supply `document` (the managed deployment config) or `from` (a version whose deployment config is cloned); `actor` is recorded from the session.",
+                "properties": {
+                  "document": {
+                    "type": "object"
+                  },
+                  "from": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new draft's version summary, with state `draft`"
+          },
+          "400": {
+            "description": "The draft is malformed or the source version does not exist (invalid_request / not_validated)"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:write is not granted"
+          },
+          "501": {
+            "description": "No bundle signer or storage is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}/validate": {
+      "post": {
+        "operationId": "validateGatewayBundleVersion",
+        "summary": "Validate a draft and store the diagnostic report on its version row",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The verdict: `ok` plus `issues` with code, message and optional section"
+          },
+          "400": {
+            "description": "The version is not a positive integer, or no such version exists"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:write is not granted"
+          },
+          "501": {
+            "description": "Bundle storage is not configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}/approve": {
+      "post": {
+        "operationId": "approveGatewayBundleVersion",
+        "summary": "Record an approval by a principal other than the version's author",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "description": "The approver's console role, when the deployment records one."
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The recorded approval"
+          },
+          "400": {
+            "description": "The author tried to approve their own version, or the version is unknown (approval_required / not_validated)"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:write is not granted"
+          },
+          "501": {
+            "description": "Bundle storage is not configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}/approvals": {
+      "get": {
+        "operationId": "listGatewayBundleApprovals",
+        "summary": "Read the approvals recorded against a bundle version",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approvals with version, principalId, role, reason and at"
+          },
+          "400": {
+            "description": "The version is not a positive integer"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:read is not granted"
+          },
+          "501": {
+            "description": "Bundle storage is not configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}/activate": {
+      "post": {
+        "operationId": "activateGatewayBundleVersion",
+        "summary": "Validate, sign and activate a version with a compare-and-swap guard",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BundleActivationInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The activation result and the newly active generation"
+          },
+          "400": {
+            "description": "Typed refusal: not_validated, approval_required, artifact_unresolved or price_write_frozen"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:write is not granted"
+          },
+          "409": {
+            "description": "Another activation moved the active version (version_conflict)"
+          },
+          "501": {
+            "description": "No bundle signer or publisher is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/versions/{v}/rollback": {
+      "post": {
+        "operationId": "rollbackGatewayBundleVersion",
+        "summary": "Restore an earlier version with the same compare-and-swap guard as activation",
+        "parameters": [
+          {
+            "name": "v",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BundleActivationInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rollback result and the restored generation"
+          },
+          "400": {
+            "description": "Typed refusal: not_validated, approval_required, artifact_unresolved or price_write_frozen; keys_would_be_revoked when the target omits active credentials and --force was not passed"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:write is not granted"
+          },
+          "409": {
+            "description": "Another activation moved the active version (version_conflict)"
+          },
+          "501": {
+            "description": "No bundle signer or publisher is configured (not_configured)"
+          }
+        }
+      }
+    },
+    "/admin/api/admin/bundle/instances": {
+      "get": {
+        "operationId": "listGatewayBundleInstances",
+        "summary": "Read the last bundle ACK from every data plane",
+        "responses": {
+          "200": {
+            "description": "Fleet rows: instanceId, appliedVersion, pendingSections, lastError, restartedAt and reportedAt"
+          },
+          "401": {
+            "description": "No authenticated session"
+          },
+          "403": {
+            "description": "policy:read is not granted"
+          },
+          "501": {
+            "description": "Bundle instance storage is not configured (not_configured)"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditVerification": {
+        "type": "object",
+        "description": "Two independent verdicts (`integrity` and `truncation`) plus the single `valid` bit a caller acts on. An intact chain without a witnessed anchor reports `integrity: verified`, `truncation: unknown` and `valid: false` — integrity alone is never a green pass. Signed-without-verifier, foreign-chain, broken-log and local-only anchors are refused with a named `reason`; a request-pinned head is diagnostic only. This is the same contract as the standalone `aifudogs-verify-chain` verifier.",
+        "properties": {
+          "chainId": { "type": "string", "description": "The chain's stable id." },
+          "valid": {
+            "type": "boolean",
+            "description": "The single pass bit: true only when `integrity` is `verified` AND `truncation` is `none` against a witness copy. `truncation: unknown` (no witnessed anchor, including local-only anchors and request pins) and `truncation: detected` both produce false; integrity alone is not a pass."
+          },
+          "integrity": {
+            "type": "string",
+            "enum": ["verified", "broken", "unknown"],
+            "description": "Did the walk recompute and link every record it saw? Reported independently of truncation."
+          },
+          "truncation": {
+            "type": "string",
+            "enum": ["none", "unknown", "detected"],
+            "description": "Does the newest record match a trusted, witnessed anchor? `none` means a witness-backed checkpoint existed and matched; `unknown` means no trusted anchor was available (no anchor, a local-only copy, or a request pin), so the tail could be missing; `detected` means the chain ends before the anchor. Only `none` can yield `valid: true`."
+          },
+          "checked": { "type": "integer", "minimum": 0, "description": "How many records the walk consumed." },
+          "head": {
+            "type": "object",
+            "nullable": true,
+            "description": "The head the walk reached; null for an empty ledger.",
+            "properties": {
+              "seq": { "type": "integer", "minimum": 1 },
+              "hash": { "type": "string" }
+            }
+          },
+          "brokenAt": { "type": "integer", "minimum": 1, "description": "The first sequence that failed, when one did." },
+          "reason": { "type": "string", "description": "Why the verdict failed. Named refusal reasons include `checkpoint-no-verifier` (signed checkpoint with no key configured), `checkpoint-signature`, `checkpoint-identity` (foreign chain/ledger), `checkpoint-log` (broken prev spine or rollback), `no-witness` (local-only anchor), `unauthenticated-anchor` (request pin), `evidence-unavailable`, `high-water-rollback`/`high-water-fork`, and the chain reasons `sequence-gap`, `previous-hash`, `record-hash`, `tail-truncated`, `checkpoint-mismatch`." },
+          "checkpoint": {
+            "type": "object",
+            "nullable": true,
+            "description": "The anchor considered by the verdict, when one existed. `anchor: 'checkpoint'` may be a local-only diagnostic (with `reason: 'no-witness'`); `anchor: 'request'` is always a diagnostic pin and never a valid anchor.",
+            "properties": {
+              "seq": { "type": "integer", "minimum": 1 },
+              "at": { "type": "string", "format": "date-time" },
+              "anchor": { "type": "string", "enum": ["checkpoint", "request"] },
+              "signatureVerified": { "type": "boolean" }
+            }
+          },
+          "checkpointAgeSec": { "type": "integer", "minimum": 0, "description": "The anchor's age, when the clock was supplied." },
+          "warning": { "type": "string", "description": "A degradation the operator must see (AP8)." }
+        },
+        "required": ["chainId", "valid", "integrity", "truncation", "checked", "head", "checkpoint"]
+      },
+      "TelemetryHour": {
+        "type": "object",
+        "description": "One completed hour's per-phase counters, keyed by the hour's ISO 8601 start.",
+        "properties": {
+          "hourStart": { "type": "string", "format": "date-time" },
+          "phases": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "entered": { "type": "integer", "minimum": 0 },
+                "refused": { "type": "integer", "minimum": 0 },
+                "faults": { "type": "integer", "minimum": 0 }
+              },
+              "required": ["entered", "refused", "faults"]
+            }
+          }
+        },
+        "required": ["hourStart", "phases"]
+      },
+      "SpendBreakdownRow": {
+        "type": "object",
+        "description": "One actual-spend dimension row. `id` is the internal key, never the primary display value; `name` is the live display name with an id fallback. `path` is a name-only, root-inclusive org path for org units and is absent for the other views or when it cannot be resolved.",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "requests": { "type": "integer", "minimum": 0 },
+          "costMicros": { "type": "integer", "description": "The provider-reported contract cost in micro-USD; unpriced rows contribute 0." },
+          "inputTokens": { "type": "integer", "minimum": 0 },
+          "outputTokens": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["id", "name", "requests", "costMicros", "inputTokens", "outputTokens"]
+      },
+      "BundleActivationInput": {
+        "type": "object",
+        "description": "The activate/rollback body. `reason` is required; `expectedActive` is the optional compare-and-swap token (zero means nothing active yet); `approver` names the second approver a deployment with `approvals: two` requires; `force` lets a rollback republish a bundle that omits active credentials. There is no client `actor`: the control plane records the actor from the authenticated session.",
+        "properties": {
+          "reason": { "type": "string", "description": "The operator's typed reason, recorded in the activation audit row." },
+          "expectedActive": { "type": "integer", "minimum": 0, "description": "The active version the operator believes is installed; zero means none yet." },
+          "approver": { "type": "string", "description": "The second approver's principal id, for a deployment with approvals: two." },
+          "force": { "type": "boolean", "description": "Rollback only: republish even though the target bundle does not carry every active key. The refusal details list the keys that would disappear." }
+        },
+        "required": ["reason"]
+      },
+      "PricingSettings": {
+        "type": "object",
+        "description": "The effective pricing settings. `source` is the rate source: config seed, a console manual override, the safe fallback, or none.",
+        "properties": {
+          "currency": { "type": "string", "enum": ["USD", "CNY"], "description": "The global reporting currency." },
+          "currencies": { "type": "array", "items": { "type": "string", "enum": ["USD", "CNY"] } },
+          "baseCurrency": { "type": "string", "enum": ["USD", "CNY"] },
+          "exchange": { "type": "number", "exclusiveMinimum": 0, "description": "Quote units per one unit of baseCurrency; absent when the global currency is the base." },
+          "source": { "type": "string", "enum": ["safe", "manual", "config", "none"] },
+          "asOf": { "type": "string", "description": "ISO date of the rate." },
+          "setBy": { "type": "string", "description": "The principal that last set a manual rate." }
+        },
+        "required": ["currency", "currencies", "baseCurrency", "source"]
+      },
+      "PriceSourceView": {
+        "type": "object",
+        "description": "One declared source. Counts are null when the source was never acquired; a source that was acquired but priced nothing reports 0.",
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string", "enum": ["website", "file"] },
+          "loader": { "type": "string" },
+          "currency": { "type": "string", "enum": ["USD", "CNY"] },
+          "state": { "type": "string", "enum": ["active", "inactive"] },
+          "health": { "type": "string", "enum": ["live", "stale", "never"] },
+          "selected": { "type": "boolean" },
+          "models": { "type": "integer", "nullable": true, "minimum": 0 },
+          "prices": { "type": "integer", "nullable": true, "minimum": 0 },
+          "lastUpdate": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "kind", "loader", "currency", "state", "health", "selected", "models", "prices"]
+      },
+      "PriceList": {
+        "type": "object",
+        "description": "One (SKU, currency) authored or calculated list. Rates are per one million tokens, rounded half-up at the fourth decimal.",
+        "properties": {
+          "currency": { "type": "string", "enum": ["USD", "CNY"] },
+          "rates": {
+            "type": "object",
+            "description": "Per-1M rates. Only fields the source stated are present.",
+            "properties": {
+              "input": { "type": "number" },
+              "output": { "type": "number" },
+              "cacheRead": { "type": "number" },
+              "cacheWrite": { "type": "number" },
+              "cacheWrite5m": { "type": "number" },
+              "cacheWrite1h": { "type": "number" },
+              "reasoning": { "type": "number" }
+            }
+          },
+          "origin": { "type": "string", "enum": ["website", "file", "registry", "manual", "calculated"] },
+          "sourceId": { "type": "string" },
+          "version": { "type": "string" },
+          "digest": { "type": "string" },
+          "fetchedAt": { "type": "string", "format": "date-time" },
+          "calculatedFrom": {
+            "type": "object",
+            "description": "Present exactly for a calculated list; the rate is frozen here so a later rate change cannot rewrite it.",
+            "properties": {
+              "sourceId": { "type": "string" },
+              "currency": { "type": "string", "enum": ["USD", "CNY"] },
+              "rate": { "type": "number", "exclusiveMinimum": 0 },
+              "asOf": { "type": "string" },
+              "digest": { "type": "string" }
+            },
+            "required": ["sourceId", "currency", "rate", "asOf"]
+          },
+          "pinned": { "type": "boolean" },
+          "actor": { "type": "string" },
+          "reason": { "type": "string" },
+          "authored": {
+            "type": "object",
+            "properties": {
+              "unit": { "type": "string", "enum": ["per1k", "per1m"] },
+              "currency": { "type": "string", "enum": ["USD", "CNY"] },
+              "input": { "type": "number" },
+              "output": { "type": "number" },
+              "cacheRead": { "type": "number" },
+              "cacheWrite": { "type": "number" }
+            },
+            "required": ["unit", "currency"]
+          }
+        },
+        "required": ["currency", "rates", "origin", "sourceId"]
+      },
+      "PriceCatalogItem": {
+        "type": "object",
+        "description": "One registry-scoped item: at most one list per currency and one billing selector.",
+        "properties": {
+          "sku": { "type": "string" },
+          "modelId": { "type": "string" },
+          "lists": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/PriceList" }
+          },
+          "billingCurrency": { "type": "string", "enum": ["USD", "CNY"] }
+        },
+        "required": ["sku", "modelId", "lists", "billingCurrency"]
+      },
+      "PriceCatalogStatus": {
+        "type": "object",
+        "description": "The active/loaded generation read shared by both deployment modes. `loadedGeneration` is what the fleet bills from; `activeGeneration` is the last published draft.",
+        "properties": {
+          "activeGeneration": { "type": "integer", "minimum": 0 },
+          "loadedGeneration": { "type": "integer", "minimum": 0 },
+          "generation": { "type": "integer", "minimum": 0, "description": "Legacy mirror of the active generation for older console panels." },
+          "source": { "type": "string" },
+          "fetchedAt": { "type": "string" },
+          "stale": { "type": "boolean" },
+          "skus": { "type": "array", "items": { "type": "string" } },
+          "publishedAt": { "type": "string", "description": "When the active generation was published; absent before the first publish." },
+          "publishedBy": { "type": "string", "description": "Who published the active generation; absent before the first publish." }
+        },
+        "required": ["activeGeneration", "loadedGeneration"]
+      },
+      "PriceCatalogSyncResult": {
+        "type": "object",
+        "description": "What a draft-only sync did. A sync never publishes; the generation is returned unchanged.",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/PriceCatalogItem" } },
+          "generation": { "type": "integer", "minimum": 0 },
+          "authoringCurrency": { "type": "string", "enum": ["USD", "CNY"] },
+          "billingCurrency": { "type": "string", "enum": ["USD", "CNY"] },
+          "firstPrice": { "type": "array", "items": { "type": "string" }, "description": "SKUs that adopted their first list as billing currency." },
+          "kept": { "type": "integer", "minimum": 0 },
+          "skippedPins": { "type": "integer", "minimum": 0 },
+          "converted": { "type": "integer", "minimum": 0 },
+          "unpriced": { "type": "integer", "minimum": 0 },
+          "rate": { "type": "number", "exclusiveMinimum": 0 },
+          "asOf": { "type": "string" }
+        },
+        "required": ["items", "generation", "authoringCurrency", "billingCurrency", "firstPrice", "kept", "skippedPins", "converted", "unpriced"]
+      },
+      "SavePriceCatalogDraftRequest": {
+        "type": "object",
+        "description": "The console's mapped catalog rows, using the backend PriceCatalogItem / PriceList shapes. Every field the save does not restate is preserved from the existing draft.",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/PriceCatalogItem" } }
+        },
+        "required": ["items"]
+      },
+      "SavePriceCatalogDraftResult": {
+        "type": "object",
+        "description": "What a draft save reports. `generation` is the draft generation carried through unchanged, not a publication.",
+        "properties": {
+          "generation": { "type": "integer", "minimum": 0 },
+          "count": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["generation", "count"]
+      }
+    }
+  }
+}

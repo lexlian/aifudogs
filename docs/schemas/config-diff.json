@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs config diff --json",
+  "description": "The structural change set between two managed documents. from/to name the sides ('active' or vN) and changes is empty when the documents match.",
+  "type": "object",
+  "required": ["from", "to", "changes"],
+  "additionalProperties": false,
+  "properties": {
+    "from": { "type": "string", "minLength": 1 },
+    "to": { "type": "string", "minLength": 1 },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string" },
+          "kind": { "enum": ["added", "removed", "changed"] },
+          "before": {},
+          "after": {}
+        }
+      }
+    }
+  }
+}

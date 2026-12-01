@@ -1,0 +1,6 @@
+{
+  "input_tokens": 400,
+  "output_tokens": 200,
+  "cache_read_input_tokens": 600,
+  "cache_creation_input_tokens": 50
+}

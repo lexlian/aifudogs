@@ -1,0 +1,16 @@
+{
+  "model": "mock-chat",
+  "messages": [
+    { "role": "system", "content": "be brief" },
+    { "role": "user", "content": "hi" },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        { "id": "call_1", "type": "function", "function": { "name": "search", "arguments": "{\"q\":\"x\"}" } }
+      ]
+    },
+    { "role": "tool", "content": "result", "tool_call_id": "call_1" }
+  ],
+  "stream": true
+}

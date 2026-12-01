@@ -1,0 +1,85 @@
+# Code owners — the people who are asked for a review.
+#
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# IMPORTANT — these handles are the repository owner's individual account.
+# There is no GitHub organisation behind this project yet, and there is no
+# git remote, so the ownership below is one person rather than a set of
+# teams. When the organisation and its teams exist, replace these handles
+# with the team slugs (`@aifudogs/gateway`, `@aifudogs/docs`,
+# `@aifudogs/framework`); a CODEOWNERS entry that names a handle which does
+# not exist owns nothing, and the failure is silent.
+#
+# The rules are ordered from the most specific to the least: the first match
+# wins, so `vendor/` keeps its own owner even though it lives under the
+# repository root.
+
+# Default owner for anything not matched below.
+* @lexlian
+
+# ---------------------------------------------------------------------------
+# The framework layer — vendored upstream source, changed only through the
+# patch log in vendor/README.md.
+# ---------------------------------------------------------------------------
+/vendor/ @lexlian
+
+# ---------------------------------------------------------------------------
+# The gateway's own packages.
+# ---------------------------------------------------------------------------
+
+# The request path and its contract: routing, providers, streaming.
+packages/routing/ @lexlian
+packages/provider/ @lexlian
+packages/llm-adapter/ @lexlian
+packages/compression/ @lexlian
+packages/tokenizer/ @lexlian
+packages/native-sse/ @lexlian
+
+# The control plane: identity, tenancy, policy, budget, audit, money.
+packages/identity/ @lexlian
+packages/policy/ @lexlian
+packages/control/ @lexlian
+packages/budget/ @lexlian
+packages/accounting/ @lexlian
+packages/chargeback/ @lexlian
+packages/audit/ @lexlian
+packages/cache/ @lexlian
+packages/distribution/ @lexlian
+packages/registry/ @lexlian
+packages/guardrail/ @lexlian
+
+# The plugin runtime and the core contract (AP6, AP7).
+packages/plugin/ @lexlian
+packages/core/ @lexlian
+packages/first-party-plugins/ @lexlian
+
+# The operator surfaces: the CLI and the admin console.
+packages/cli/ @lexlian
+packages/console-app/ @lexlian
+
+# The data plane's HTTP entry point.
+packages/http/ @lexlian
+
+# ---------------------------------------------------------------------------
+# The gates, the generators and the release tooling. A change here can turn a
+# red build green without touching the product, so it is owned deliberately.
+# ---------------------------------------------------------------------------
+/scripts/ @lexlian
+/.github/ @lexlian
+/config/ @lexlian
+
+# ---------------------------------------------------------------------------
+# Documentation.
+# ---------------------------------------------------------------------------
+/docs/ @lexlian
+
+# ---------------------------------------------------------------------------
+# The top-level contract files.
+# ---------------------------------------------------------------------------
+/LICENSE @lexlian
+/NOTICE @lexlian
+/SECURITY.md @lexlian
+/CODE_OF_CONDUCT.md @lexlian
+/CONTRIBUTING.md @lexlian
+/CHANGELOG.md @lexlian
+/Dockerfile @lexlian

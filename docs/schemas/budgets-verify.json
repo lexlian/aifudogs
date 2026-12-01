@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "budgets verify --json",
+  "description": "A validated unsigned snapshot with its row counts, or the data plane's same refusal when the file is not a snapshot the gateway would install. The refusal is still exit 1, not an error envelope.",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "generation", "compiledAt", "counts", "path"],
+      "properties": {
+        "ok": { "const": true },
+        "generation": { "type": "integer", "minimum": 0 },
+        "compiledAt": { "type": "string" },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tags", "limits", "rateLimits", "exceptions"],
+          "properties": {
+            "tags": { "type": "integer", "minimum": 0 },
+            "limits": { "type": "integer", "minimum": 0 },
+            "rateLimits": { "type": "integer", "minimum": 0 },
+            "exceptions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "path": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "reason", "path"],
+      "properties": {
+        "ok": { "const": false },
+        "reason": { "type": "string", "minLength": 1 },
+        "path": { "type": "string" }
+      }
+    }
+  ]
+}

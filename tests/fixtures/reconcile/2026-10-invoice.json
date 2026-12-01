@@ -1,0 +1,11 @@
+{
+  "provider": "mock",
+  "period": "2026-10",
+  "currency": "USD",
+  "note": "The provider's October 2026 invoice for the replayed month in 2026-10-ledger.jsonl. Amounts are integer micro-USD, the gateway's own unit, so the drift is exact arithmetic rather than a float comparison. The chat line is 0.19% below the gateway's cost and the embed line 0.40% above: both inside the 0.5% threshold, so the month reconciles.",
+  "lines": [
+    { "skuId": "mock:mock-chat:-:-:text", "costMicros": 1078000 },
+    { "skuId": "mock:mock-mini:-:-:text", "costMicros": 120000 },
+    { "skuId": "mock:mock-embed:-:-:text", "costMicros": 15060 }
+  ]
+}

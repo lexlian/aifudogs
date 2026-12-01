@@ -1,0 +1,62 @@
+# aifudogs gateway alerts (design §12.3).
+#
+# This is the production consumer of the metric set: Prometheus evaluates these
+# rules against a scraped `/metrics`, and Alertmanager routes what fires.
+#
+# The gateway evaluates the same rules in-process when `observability.alerts`
+# is configured — the air-gapped half — and `packages/http/tests/
+# alerts.spec.ts` holds both to one table. Change one, change the other.
+#
+# Every rule is rate-based, not total-based: a cumulative counter that crossed a
+# threshold once stays crossed forever, and an alert that never resolves is one
+# an operator learns to ignore.
+groups:
+  - name: aifudogs-gateway
+    rules:
+      - alert: GatewayGuardrailDegraded
+        expr: sum(rate(gateway_guardrail_degraded_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A guardrail decision degraded — the control is failing silently"
+
+      - alert: GatewayBudgetSnapshotStale
+        expr: gateway_budget_snapshot_age_seconds > 900
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The budget snapshot is older than the configured staleness bound"
+
+      - alert: GatewayLedgerLag
+        expr: gateway_ledger_pending_records > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Usage rows are queued faster than the ledger drains them"
+
+      - alert: GatewayProviderErrorRate
+        expr: sum(rate(gateway_provider_error_total[5m])) / clamp_min(sum(rate(gateway_conversations_total[5m])), 1) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A provider error rate exceeds the threshold"
+
+      - alert: GatewayPolicyVerificationFailure
+        expr: sum(rate(gateway_policy_verification_failures_total[5m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A distributed policy or budget bundle failed verification"
+
+      - alert: GatewayPluginDegradation
+        expr: sum(rate(gateway_plugin_error_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A plugin is failing — its failure policy may be masking an outage"

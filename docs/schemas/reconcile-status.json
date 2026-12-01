@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["orgId", "period", "freeze", "run"],
+  "properties": {
+    "orgId": { "type": "string", "minLength": 1 },
+    "period": { "type": ["string", "null"] },
+    "freeze": { "type": "object", "additionalProperties": true },
+    "run": { "type": ["object", "null"], "additionalProperties": true }
+  },
+  "additionalProperties": false
+}

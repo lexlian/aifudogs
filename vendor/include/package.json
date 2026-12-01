@@ -1,0 +1,43 @@
+{
+  "name": "@aifudogs/cordis-plugin-include",
+  "description": "Include files in cordis configurations",
+  "version": "1.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+    "directory": "vendor/include"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/index.d.ts",
+    "lib/index.d.ts.map",
+    "lib/**/*.js",
+    "lib/**/*.d.ts",
+    "lib/**/*.d.ts.map",
+    "src"
+  ],
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@aifudogs/cordis-plugin-loader": "workspace:~",
+    "@aifudogs/cordis": "workspace:~"
+  },
+  "dependencies": {
+    "@aifudogs/cosmokit": "workspace:~",
+    "js-yaml": "^4.1.0"
+  }
+}

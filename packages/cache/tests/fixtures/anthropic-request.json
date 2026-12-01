@@ -1,0 +1,37 @@
+{
+  "model": "claude-sonnet",
+  "max_tokens": 1024,
+  "system": [
+    {
+      "type": "text",
+      "text": "You are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly.\nYou are a careful enterprise assistant. Follow the policy below exactly."
+    }
+  ],
+  "tools": [
+    {
+      "name": "search",
+      "description": "Search the knowledge base",
+      "input_schema": {
+        "type": "object"
+      }
+    },
+    {
+      "name": "lookup",
+      "description": "Look up one record",
+      "input_schema": {
+        "type": "object"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Summarize the policy."
+        }
+      ]
+    }
+  ]
+}

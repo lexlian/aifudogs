@@ -1,0 +1,848 @@
+{
+  "$comment": "The coverage ratchet. A floor may only rise: `node scripts/verify-coverage.ts --update` sets it to one outcome below the measurement, expressed as the exact percentage that count represents, so every floor is a value a measurement can equal. The tolerance is one outcome and only applies once the denominator is large enough that it is under 5% (>= 20 outcomes); a file with nothing to cover requires 100%. Lowering a floor needs `--update --force` plus a reason in review. Re-baseline with --update rather than editing a number by hand.\n\n2026-12-01 (reviewed, forced): re-baselined to the measurement of this tree on the pinned runtime (Node 24.9, Redis service, native scanner required). The cli floors had been set on a tree that still carried a spec reading machine-local, gitignored `config/local/*.yaml` deployment files — they hold private keys, so that spec cannot ship and its cli contribution is gone. The remaining floors had drifted from what the same suite measures on the pinned runtime (branch instrumentation differs by runtime and platform). Several floors rose on the same run — plugin branches 93.46 → 94.7, state-redis branches 88.15 → 96.29, bundle.ts branches 81.81 → 86.36 — from new behavioural cases for the reservation protocol, bundle format checks and the body-bound diagnostics. The floors now record the measured tree; the ratchet rises from here.",
+  "packages": {
+    "accounting": {
+      "lines": 99.85,
+      "branches": 97.98,
+      "functions": 98.5,
+      "statements": 99.12
+    },
+    "audit": {
+      "lines": 96.7,
+      "branches": 89.5,
+      "functions": 96.55,
+      "statements": 94.34
+    },
+    "budget": {
+      "lines": 99.14,
+      "branches": 98.29,
+      "functions": 98.33,
+      "statements": 99.23
+    },
+    "cache": {
+      "lines": 96.65,
+      "branches": 94.69,
+      "functions": 97.8,
+      "statements": 95.5
+    },
+    "chargeback": {
+      "lines": 99.38,
+      "branches": 93.87,
+      "functions": 99.05,
+      "statements": 99.09
+    },
+    "cli": {
+      "lines": 93,
+      "branches": 84.94,
+      "functions": 90.26,
+      "statements": 91.3
+    },
+    "compression": {
+      "lines": 98.97,
+      "branches": 95.54,
+      "functions": 97.05,
+      "statements": 98.31
+    },
+    "control": {
+      "lines": 96.54,
+      "branches": 86.36,
+      "functions": 97.68,
+      "statements": 94.51
+    },
+    "core": {
+      "lines": 99.38,
+      "branches": 97.92,
+      "functions": 99.32,
+      "statements": 98.64
+    },
+    "guardrail": {
+      "lines": 99.79,
+      "branches": 99.08,
+      "functions": 98.83,
+      "statements": 99.63
+    },
+    "http": {
+      "lines": 98.99,
+      "branches": 92.56,
+      "functions": 98.11,
+      "statements": 97.92
+    },
+    "i18n": {
+      "lines": 100,
+      "branches": 100,
+      "functions": 100,
+      "statements": 100
+    },
+    "identity": {
+      "lines": 98.47,
+      "branches": 93.33,
+      "functions": 98.84,
+      "statements": 97.06
+    },
+    "plugin": {
+      "lines": 99.44,
+      "branches": 94.7,
+      "functions": 98.65,
+      "statements": 99.1
+    },
+    "first-party-plugins": {
+      "lines": 98.63,
+      "branches": 92.32,
+      "functions": 99.21,
+      "statements": 98.5
+    },
+    "policy": {
+      "lines": 97.16,
+      "branches": 92.5,
+      "functions": 97.97,
+      "statements": 95.41
+    },
+    "provider": {
+      "lines": 98.12,
+      "branches": 94.7,
+      "functions": 94.87,
+      "statements": 97.39
+    },
+    "registry": {
+      "lines": 99.51,
+      "branches": 98.17,
+      "functions": 98.38,
+      "statements": 99.38
+    },
+    "routing": {
+      "lines": 99.39,
+      "branches": 95.29,
+      "functions": 96.96,
+      "statements": 99.47
+    },
+    "tokenizer": {
+      "lines": 96,
+      "branches": 92,
+      "functions": 100,
+      "statements": 96.15
+    },
+    "distribution": {
+      "lines": 92.06,
+      "branches": 84.48,
+      "functions": 88.09,
+      "statements": 89.81
+    }
+  },
+  "perFile": {
+    "core": {
+      "packages/core/src/codec.ts": {
+        "lines": 99.41,
+        "branches": 99.56,
+        "functions": 96.77,
+        "statements": 99.49
+      },
+      "packages/core/src/errors.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/types-compat.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/types.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/usage-normalize.ts": {
+        "lines": 97.29,
+        "branches": 99.05,
+        "functions": 100,
+        "statements": 97.36
+      },
+      "packages/core/src/usage.ts": {
+        "lines": 98.14,
+        "branches": 93.98,
+        "functions": 95,
+        "statements": 98.46
+      },
+      "packages/core/src/anthropic-errors.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/credentials.ts": {
+        "lines": 97.36,
+        "branches": 97.72,
+        "functions": 100,
+        "statements": 97.67
+      },
+      "packages/core/src/dispatch.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/parameters.ts": {
+        "lines": 99.08,
+        "branches": 98.49,
+        "functions": 97.22,
+        "statements": 99.14
+      },
+      "packages/core/src/sse.ts": {
+        "lines": 96.66,
+        "branches": 93.75,
+        "functions": 100,
+        "statements": 95.62
+      },
+      "packages/core/src/micros.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/org.ts": {
+        "lines": 97.5,
+        "branches": 90.19,
+        "functions": 100,
+        "statements": 90.19
+      },
+      "packages/core/src/cache-policy.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/estimate.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/messages.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/core/src/operations.ts": {
+        "lines": 97.95,
+        "branches": 98.18,
+        "functions": 100,
+        "statements": 98.18
+      }
+    },
+    "plugin": {
+      "packages/plugin/src/sdk.ts": {
+        "lines": 97.87,
+        "branches": 93.1,
+        "functions": 100,
+        "statements": 98.07
+      },
+      "packages/plugin/src/abort.ts": {
+        "lines": 100,
+        "branches": 90,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/admission.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/bundle.ts": {
+        "lines": 100,
+        "branches": 86.36,
+        "functions": 100,
+        "statements": 95.23
+      },
+      "packages/plugin/src/chunk.ts": {
+        "lines": 97.36,
+        "branches": 96.29,
+        "functions": 88.88,
+        "statements": 95.55
+      },
+      "packages/plugin/src/define-plugin.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/emit.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/error-sink.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/facts.ts": {
+        "lines": 97.5,
+        "branches": 97.43,
+        "functions": 95.65,
+        "statements": 97.59
+      },
+      "packages/plugin/src/failure.ts": {
+        "lines": 95,
+        "branches": 100,
+        "functions": 100,
+        "statements": 95.65
+      },
+      "packages/plugin/src/hooks.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/marshalling.ts": {
+        "lines": 97.29,
+        "branches": 97.29,
+        "functions": 100,
+        "statements": 97.67
+      },
+      "packages/plugin/src/phase.ts": {
+        "lines": 94,
+        "branches": 80,
+        "functions": 100,
+        "statements": 94.54
+      },
+      "packages/plugin/src/runtime.ts": {
+        "lines": 99.45,
+        "branches": 87.03,
+        "functions": 97.87,
+        "statements": 98.5
+      },
+      "packages/plugin/src/scope.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/state-redis.ts": {
+        "lines": 98.91,
+        "branches": 96.29,
+        "functions": 96.42,
+        "statements": 99.04
+      },
+      "packages/plugin/src/state.ts": {
+        "lines": 98.41,
+        "branches": 91.66,
+        "functions": 95.45,
+        "statements": 98.5
+      },
+      "packages/plugin/src/types.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/plugin/src/scope-state.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      }
+    },
+    "http": {
+      "packages/http/src/outcome.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/http/src/alerts.ts": {
+        "lines": 98.41,
+        "branches": 91.11,
+        "functions": 96.29,
+        "statements": 98.59
+      },
+      "packages/http/src/anthropic-governance.ts": {
+        "lines": 99.37,
+        "branches": 91.22,
+        "functions": 95.23,
+        "statements": 97.4
+      },
+      "packages/http/src/egress.ts": {
+        "lines": 88.63,
+        "branches": 84.78,
+        "functions": 90,
+        "statements": 88
+      },
+      "packages/http/src/in-flight.ts": {
+        "lines": 96.15,
+        "branches": 80,
+        "functions": 100,
+        "statements": 94.28
+      },
+      "packages/http/src/metrics.ts": {
+        "lines": 97.72,
+        "branches": 93.65,
+        "functions": 96.15,
+        "statements": 98.14
+      },
+      "packages/http/src/observability.ts": {
+        "lines": 99.79,
+        "branches": 95.18,
+        "functions": 96.92,
+        "statements": 98.93
+      },
+      "packages/http/src/peer.ts": {
+        "lines": 93.75,
+        "branches": 69.44,
+        "functions": 100,
+        "statements": 89.74
+      },
+      "packages/http/src/readiness.ts": {
+        "lines": 94.44,
+        "branches": 97.29,
+        "functions": 100,
+        "statements": 95.34
+      },
+      "packages/http/src/server.ts": {
+        "lines": 97.1,
+        "branches": 95.16,
+        "functions": 95.23,
+        "statements": 97.14
+      },
+      "packages/http/src/spans.ts": {
+        "lines": 96.55,
+        "branches": 95.77,
+        "functions": 92.3,
+        "statements": 97.33
+      },
+      "packages/http/src/sse.ts": {
+        "lines": 96.77,
+        "branches": 90.9,
+        "functions": 100,
+        "statements": 94.44
+      },
+      "packages/http/src/upstream-probe.ts": {
+        "lines": 95.23,
+        "branches": 95,
+        "functions": 92.3,
+        "statements": 96.15
+      },
+      "packages/http/src/admission.ts": {
+        "lines": 97.87,
+        "branches": 90.9,
+        "functions": 100,
+        "statements": 98.11
+      },
+      "packages/http/src/streaming.ts": {
+        "lines": 98.14,
+        "branches": 79.59,
+        "functions": 100,
+        "statements": 98.38
+      },
+      "packages/http/src/transport.ts": {
+        "lines": 93.02,
+        "branches": 80,
+        "functions": 100,
+        "statements": 93.47
+      },
+      "packages/http/src/usage-record.ts": {
+        "lines": 98.11,
+        "branches": 96.66,
+        "functions": 100,
+        "statements": 96.72
+      },
+      "packages/http/src/routes/admin.ts": {
+        "lines": 98.66,
+        "branches": 92.4,
+        "functions": 92.3,
+        "statements": 96.42
+      },
+      "packages/http/src/routes/chat.ts": {
+        "lines": 99.47,
+        "branches": 90.61,
+        "functions": 95.45,
+        "statements": 98.17
+      },
+      "packages/http/src/routes/health.ts": {
+        "lines": 95.23,
+        "branches": 100,
+        "functions": 100,
+        "statements": 96.15
+      },
+      "packages/http/src/routes/messages.ts": {
+        "lines": 96.29,
+        "branches": 92.56,
+        "functions": 90.9,
+        "statements": 94.65
+      },
+      "packages/http/src/routes/models.ts": {
+        "lines": 99.15,
+        "branches": 83.65,
+        "functions": 95.23,
+        "statements": 97.24
+      },
+      "packages/http/src/chunk-surface.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/http/src/routes/budget-headers.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      }
+    },
+    "provider": {
+      "packages/provider/src/errors.ts": {
+        "lines": 96.96,
+        "branches": 96.07,
+        "functions": 100,
+        "statements": 97.72
+      },
+      "packages/provider/src/native.ts": {
+        "lines": 92.85,
+        "branches": 85.71,
+        "functions": 100,
+        "statements": 93.75
+      },
+      "packages/provider/src/openai-compatible.ts": {
+        "lines": 97.8,
+        "branches": 94.49,
+        "functions": 93.75,
+        "statements": 97.22
+      },
+      "packages/provider/src/oracle.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/provider/src/sse.ts": {
+        "lines": 100,
+        "branches": 88.88,
+        "functions": 100,
+        "statements": 91.66
+      }
+    },
+    "identity": {
+      "packages/identity/src/cidr.ts": {
+        "lines": 98.24,
+        "branches": 98.21,
+        "functions": 100,
+        "statements": 98.63
+      },
+      "packages/identity/src/config.ts": {
+        "lines": 97.38,
+        "branches": 91.66,
+        "functions": 96.77,
+        "statements": 97.74
+      },
+      "packages/identity/src/federated.ts": {
+        "lines": 98.18,
+        "branches": 90.1,
+        "functions": 100,
+        "statements": 96.92
+      },
+      "packages/identity/src/keys.ts": {
+        "lines": 96.11,
+        "branches": 95.9,
+        "functions": 96,
+        "statements": 96
+      },
+      "packages/identity/src/principal.ts": {
+        "lines": 97.67,
+        "branches": 88.95,
+        "functions": 100,
+        "statements": 91.81
+      },
+      "packages/identity/src/service-account.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/identity/src/workload.ts": {
+        "lines": 100,
+        "branches": 66.66,
+        "functions": 100,
+        "statements": 87.5
+      },
+      "packages/identity/src/scim/directory.ts": {
+        "lines": 99.2,
+        "branches": 95.68,
+        "functions": 97.05,
+        "statements": 97.41
+      },
+      "packages/identity/src/scim/patch.ts": {
+        "lines": 98.6,
+        "branches": 97.24,
+        "functions": 95.23,
+        "statements": 98.28
+      },
+      "packages/identity/src/scim/schema.ts": {
+        "lines": 57.14,
+        "branches": 0,
+        "functions": 80,
+        "statements": 54.54
+      },
+      "packages/identity/src/entitlement.ts": {
+        "lines": 96,
+        "branches": 85.71,
+        "functions": 100,
+        "statements": 93.75
+      },
+      "packages/identity/src/set.ts": {
+        "lines": 100,
+        "branches": 90,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/identity/src/tree.ts": {
+        "lines": 97.01,
+        "branches": 91.52,
+        "functions": 100,
+        "statements": 96.2
+      }
+    },
+    "policy": {
+      "packages/policy/src/abac.ts": {
+        "lines": 98.68,
+        "branches": 97.39,
+        "functions": 100,
+        "statements": 98.98
+      },
+      "packages/policy/src/compile.ts": {
+        "lines": 95,
+        "branches": 90.5,
+        "functions": 95.65,
+        "statements": 94.07
+      },
+      "packages/policy/src/data-plane.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/policy/src/evaluate.ts": {
+        "lines": 92.5,
+        "branches": 91.42,
+        "functions": 100,
+        "statements": 93.47
+      },
+      "packages/policy/src/lint.ts": {
+        "lines": 95.83,
+        "branches": 74.35,
+        "functions": 100,
+        "statements": 82.75
+      },
+      "packages/policy/src/rbac-casbin.ts": {
+        "lines": 93.75,
+        "branches": 81.96,
+        "functions": 92.3,
+        "statements": 91.2
+      },
+      "packages/policy/src/rbac.ts": {
+        "lines": 98,
+        "branches": 98.48,
+        "functions": 95,
+        "statements": 98.38
+      },
+      "packages/policy/src/resources.ts": {
+        "lines": 96.42,
+        "branches": 87.5,
+        "functions": 100,
+        "statements": 89.74
+      },
+      "packages/policy/src/scope.ts": {
+        "lines": 92.3,
+        "branches": 91.66,
+        "functions": 100,
+        "statements": 93.75
+      },
+      "packages/policy/src/types.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/policy/src/entitlement.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/policy/src/operations.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      }
+    },
+    "budget": {
+      "packages/budget/src/channel.ts": {
+        "lines": 96.42,
+        "branches": 94.73,
+        "functions": 100,
+        "statements": 96.55
+      },
+      "packages/budget/src/reload.ts": {
+        "lines": 97.43,
+        "branches": 95.23,
+        "functions": 100,
+        "statements": 97.61
+      },
+      "packages/budget/src/snapshot.ts": {
+        "lines": 99.09,
+        "branches": 98.58,
+        "functions": 100,
+        "statements": 99.15
+      },
+      "packages/budget/src/source.ts": {
+        "lines": 96.87,
+        "branches": 100,
+        "functions": 100,
+        "statements": 97.14
+      },
+      "packages/budget/src/warning.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/budget/src/window.ts": {
+        "lines": 94.59,
+        "branches": 92.3,
+        "functions": 100,
+        "statements": 95.12
+      },
+      "packages/budget/src/labels.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/budget/src/limits-index.ts": {
+        "lines": 96.29,
+        "branches": 100,
+        "functions": 100,
+        "statements": 97.14
+      }
+    },
+    "accounting": {
+      "packages/accounting/src/catalog-source.ts": {
+        "lines": 99.15,
+        "branches": 98.14,
+        "functions": 92.85,
+        "statements": 98.46
+      },
+      "packages/accounting/src/catalog.ts": {
+        "lines": 99.6,
+        "branches": 98.17,
+        "functions": 97.87,
+        "statements": 99.34
+      },
+      "packages/accounting/src/cost.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/estimate.ts": {
+        "lines": 95.65,
+        "branches": 50,
+        "functions": 85.71,
+        "statements": 88.46
+      },
+      "packages/accounting/src/ledger.ts": {
+        "lines": 97.95,
+        "branches": 96.29,
+        "functions": 100,
+        "statements": 98.27
+      },
+      "packages/accounting/src/money.ts": {
+        "lines": 97.5,
+        "branches": 90.9,
+        "functions": 100,
+        "statements": 91.3
+      },
+      "packages/accounting/src/rate-card.ts": {
+        "lines": 98.24,
+        "branches": 99.16,
+        "functions": 100,
+        "statements": 98.66
+      },
+      "packages/accounting/src/shipper.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/surface.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/usage.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/writer.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/queue.ts": {
+        "lines": 98.43,
+        "branches": 87.27,
+        "functions": 100,
+        "statements": 97.26
+      },
+      "packages/accounting/src/sources/genai-prices.ts": {
+        "lines": 96.29,
+        "branches": 100,
+        "functions": 100,
+        "statements": 96.66
+      },
+      "packages/accounting/src/sources/index.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      },
+      "packages/accounting/src/sources/read.ts": {
+        "lines": 95.83,
+        "branches": 96.66,
+        "functions": 100,
+        "statements": 96.29
+      },
+      "packages/accounting/src/sources/registry.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 95
+      },
+      "packages/accounting/src/sources/types.ts": {
+        "lines": 100,
+        "branches": 100,
+        "functions": 100,
+        "statements": 100
+      }
+    }
+  },
+  "diff": {
+    "changed": {
+      "lines": 90,
+      "branches": 85
+    },
+    "added": {
+      "lines": 80
+    }
+  }
+}

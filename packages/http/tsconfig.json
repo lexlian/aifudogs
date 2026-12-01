@@ -1,0 +1,27 @@
+{
+  "extends": "../../config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../registry"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../plugin"
+    },
+    {
+      "path": "../../vendor/cordis"
+    },
+    {
+      "path": "../first-party-plugins"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+name: nightly
+
+# The deferred suites the push/PR job cannot carry (aifudogs-brf.2): the
+# statelessness and rolling-deploy evidence behind a real nginx, and the
+# console suite in a real headless Chrome. Every prerequisite is probed up
+# front and a missing one fails the job — these suites never silently skip
+# here (AP8).
+
+on:
+  schedule:
+    - cron: '23 3 * * *' # 03:23 UTC, daily
+  workflow_dispatch: # manual trigger for a re-run
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      REDIS_URL: redis://127.0.0.1:6379
+      AIFUDOGS_L7_E2E: '1'
+      # The headless-console suite is opt-in so a push/PR run stays fast even
+      # where Chrome is installed; the nightly job is where it runs.
+      AIFUDOGS_CONSOLE_E2E: '1'
+      # Explicit paths so a PATH surprise cannot silently skip a suite.
+      AIFUDOGS_NGINX: /usr/sbin/nginx
+      AIFUDOGS_CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.9
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - name: Install nginx and redis-cli
+        run: sudo apt-get update && sudo apt-get install -y nginx redis-tools
+      - run: pnpm install --frozen-lockfile
+      # The browser suite serves the built console.
+      - run: bun run build
+      # Fail loudly when any prerequisite is missing — a job that skips is a
+      # job that proves nothing (the L7 suites also fail loudly on a missing
+      # nginx/Redis with the flag set; this catches the browser prerequisites).
+      - name: Probe prerequisites
+        run: |
+          nginx -v
+          redis-cli -h 127.0.0.1 -p 6379 ping
+          test -x /usr/bin/google-chrome
+          test -f packages/console-app/dist/index.html
+      - name: nginx L7 — statelessness and rolling deploy
+        run: pnpm exec vitest run tests/integration/two-instance-l7.spec.ts tests/integration/rolling-deploy.spec.ts
+      - name: console in headless Chrome
+        run: pnpm exec vitest run tests/integration/console-browser.spec.ts

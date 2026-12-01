@@ -1,0 +1,127 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    # The Redis contract and the two-instance statelessness suite run
+    # against a real server in CI, so they never silently skip there.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # `verify:coverage-diff` diffs against the PR's base branch, and the
+          # default shallow single-commit fetch has no `origin/main` to diff
+          # against — the gate would fail for lack of a ref rather than for a
+          # coverage hole. Full history is the cheap fix.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.9
+          cache: pnpm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: pnpm install --frozen-lockfile
+      # The optional N-API scanner is built here, and the equivalence
+      # suite runs with AIFUDOGS_REQUIRE_NATIVE=1, so a build that produced no
+      # binding cannot pass by silently falling back to pure JS.
+      - run: bun run build:native
+      # The workspace gates: a broken
+      # boundary, a denied licence, a stale vendor tree, or a stale catalog
+      # fails the build.
+      - run: bun run build
+      # One command must produce a working single-file gateway.
+      - run: bun run build:standalone
+      - run: ./dist/aifudogs --version
+      - run: AIFUDOGS_REQUIRE_NATIVE=1 bun run test
+      # The coverage ratchet and the patch gate.
+      # The suite runs a second time under instrumentation on purpose — it is
+      # the only way the numbers and the tests come from the same tree — and
+      # `verify:coverage` refuses to read a report it did not just produce.
+      - name: Coverage ratchet + diff coverage
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+        run: AIFUDOGS_REQUIRE_NATIVE=1 bun run verify:coverage && bun run verify:coverage-diff
+      # The requirement/risk coverage gates. The
+      # manifest registers every obligation and every skip; an unregistered or
+      # expired skip fails the build.
+      - run: bun run verify:test-manifest
+      - run: bun run verify:skips
+      # V8 coverage can mark a loaded-but-uncalled export covered, so the
+      # manifest's obligations are paired with a static reachability ratchet.
+      - run: bun run verify:reachability
+      # The fast lane must stay meaningfully
+      # faster than the same scope run with --isolate. Two suites, one job, so
+      # runner noise is correlated. Correctness is still gated by `bun run test`.
+      - name: Test lane budget
+        run: bun run verify:test-lane-budget
+      # Evidence stays available when the gate fails; that is when it is read.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+      # The live IdP round trip against a pinned Keycloak.
+      # The suite starts its own container, so this is one command and no
+      # service row. `ubuntu-latest` has Docker, so this is the **container
+      # path** (ko2.5): a missing runtime fails the step rather than skipping.
+      # The SCIM provisioning round trip runs in the same suite against the
+      # same server and control plane.
+      - name: Keycloak IdP + SCIM round trip
+        timeout-minutes: 20
+        run: AIFUDOGS_IDP_E2E=1 bun run test:idp
+      - run: bun run lint
+      - run: bun run verify:all
+      # An SBOM artefact and an OSV vulnerability scan on every build.
+      - run: bun run gen:sbom
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: dist/sbom.cdx.json
+      - name: OSV vulnerability scan
+        run: |
+          curl -fsSL -o /tmp/osv-scanner \
+            https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64
+          chmod +x /tmp/osv-scanner
+          OSV_SCANNER=/tmp/osv-scanner bun run verify:osv
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The one-command container path. The smoke test starts the
+      # gateway, waits for /healthz, checks the console, then stops it.
+      - run: docker build -t aifudogs:ci .
+      - run: docker run --rm aifudogs:ci --version
+      - run: |
+          docker run -d --name aifudogs-ci -p 18080:8080 -p 18081:9080 aifudogs:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/healthz; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/healthz
+          curl -fsS -o /dev/null http://127.0.0.1:18081/console
+          KEY=$(docker exec aifudogs-ci cat /app/data/demo-key)
+          curl -fsS -X POST -H 'content-type: application/json' -H "authorization: Bearer $KEY" -d '{"model":"v_chat","messages":[{"role":"user","content":"hi"}]}' http://127.0.0.1:18080/v1/chat/completions
+          docker logs aifudogs-ci
+          docker stop aifudogs-ci

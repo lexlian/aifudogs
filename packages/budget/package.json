@@ -1,0 +1,24 @@
+{
+  "name": "@aifudogs/gateway-budget",
+  "description": "Budget snapshots, windows, reload, and the source seam",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-core": "workspace:*"
+  }
+}

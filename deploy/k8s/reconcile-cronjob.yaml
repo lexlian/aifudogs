@@ -1,0 +1,63 @@
+# The nightly invoice reconciliation.
+#
+# `aifudogs control reconcile` is idempotent per (period, invoice), so a missed
+# or repeated run is safe: replaying the same invoice updates the same run.
+# The month comes from the invoice document's "period" field, so the schedule
+# cannot drift from the invoice it reconciles.
+#
+# Exit codes: 0 reconciled and price writes open; 3 the month did not reconcile
+# or the organization's price writes are on hold; 1 an error. A Job that exits
+# 3 is a failed Job on purpose — that is the alert.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aifudogs-reconcile
+  namespace: aifudogs
+spec:
+  # The provider's invoice for month N arrives in month N+1. Run on the 3rd,
+  # when it has landed, and keep a month of history for a re-run.
+  schedule: "0 4 3 * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: reconcile
+              image: aifudogs/gateway:0.0.1
+              args:
+                - control
+                - reconcile
+                - --invoice
+                - /invoices/provider.json
+                # The trail must name an actor; the job is not a human.
+                - --actor
+                - reconcile-cron
+                - --json
+              env:
+                - name: AIFUDOGS_ACTOR
+                  value: reconcile-cron
+              volumeMounts:
+                - name: state
+                  mountPath: /data
+                - name: invoices
+                  mountPath: /invoices
+                  readOnly: true
+              resources:
+                requests: { cpu: 100m, memory: 128Mi }
+                limits: { memory: 512Mi }
+          volumes:
+            - name: state
+              persistentVolumeClaim:
+                claimName: aifudogs-state
+            - name: invoices
+              # The provider's invoice, dropped by the finance pipeline. The
+              # document names its own "period", so the schedule needs no date
+              # arithmetic.
+              persistentVolumeClaim:
+                claimName: aifudogs-invoices

@@ -1,0 +1,8 @@
+data: {"id":"chatcmpl-e2e-replay","object":"chat.completion.chunk","created":0,"model":"e2e-replay","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-e2e-replay","object":"chat.completion.chunk","created":0,"model":"e2e-replay","choices":[{"index":0,"delta":{"content":"replayed"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-e2e-replay","object":"chat.completion.chunk","created":0,"model":"e2e-replay","choices":[],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}}
+
+data: [DONE]
+

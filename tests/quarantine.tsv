@@ -1,0 +1,62 @@
+# tests/quarantine.tsv — the skip register
+#
+# Every it.skip / describe.skip / it.skipIf(...) / describe.skipIf(...) in a
+# test file must appear here. Kinds:
+#   environment — gated by an env flag (Redis, nginx, a browser, a live model);
+#                 permanent, expiry "never", named in the local-only register.
+#   capability  — an implementation genuinely lacks the feature; permanent,
+#                 expiry "never".
+#   quarantine  — a failing/flaky test parked temporarily; expiry required,
+#                 at most 14 days out.
+# The state-contract rows below are three code sites that each fire twice
+# (the redis-memory-surface and ioredis-mock implementations do not support
+# EVAL limits), so they account for the six plugin contract skips the first run
+# reported.
+#
+# Columns: file	title	kind	owner	reason	expiry
+file	title	kind	owner	reason	expiry
+tests/integration/load-omlx.spec.ts	the gateway under sustained load against a real local model	environment	maintainers	gated by AIFUDOGS_LOAD_E2E; needs a live local model — local-only, see environments.md	never
+tests/integration/rolling-deploy.spec.ts	a rolling deploy drops no in-flight request	environment	maintainers	gated by AIFUDOGS_L7_E2E plus an nginx binary — nightly job	never
+tests/integration/cli-e2e.spec.ts	runs the same flow against a real model	environment	maintainers	gated by AIFUDOGS_LOCAL_LLM_URL — no shared model server, see environments.md	never
+tests/integration/two-instance.spec.ts	two gateway instances sharing Redis	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+tests/integration/redis.spec.ts	passes the state contract against a real Redis	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+tests/integration/redis.spec.ts	enforces a budget limit atomically under concurrency	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+tests/integration/redis.spec.ts	reserves spend, RPM, and TPM with per-target amounts atomically (D-BILL-7)	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+tests/integration/redis.spec.ts	reserves an ancestor set and a budget tag in one atomic script	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+tests/integration/two-instance-l7.spec.ts	two instances behind a real round-robin L7	environment	maintainers	gated by AIFUDOGS_L7_E2E plus nginx and Redis — nightly job	never
+tests/integration/cli-serve-key.spec.ts	the CLI, a key and a real local model	environment	maintainers	gated by AIFUDOGS_LOCAL_LLM_URL — no shared model server, see environments.md	never
+tests/integration/local-llm.spec.ts	the gateway against a real local LLM	environment	maintainers	gated by AIFUDOGS_LOCAL_LLM_URL — no shared model server, see environments.md	never
+tests/integration/keycloak.spec.ts	the live Keycloak round trip	environment	maintainers	gated by AIFUDOGS_IDP_E2E — required in CI (Keycloak step)	never
+tests/integration/keycloak.spec.ts	signs in through the console in a headless browser	environment	maintainers	gated by AIFUDOGS_CHROME plus a built console — nightly job	never
+tests/integration/console-browser.spec.ts	the console in headless Chrome	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — nightly job	never
+packages/cache/tests/redis-store.spec.ts	purges one namespace and leaves the others	environment	maintainers	gated by REDIS_URL — required in CI (redis service)	never
+packages/plugin/tests/state-contract.spec.ts	refuses a reservation over the scope limit	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/plugin/tests/state-contract.spec.ts	settling frees unused headroom	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/plugin/tests/state-contract.spec.ts	releasing frees the whole reservation	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/plugin/tests/state-contract.spec.ts	grants a clamped target the headroom it has left	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/plugin/tests/state-contract.spec.ts	grants a clamped target the whole limit when its amount exceeds it	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/plugin/tests/state-contract.spec.ts	refuses an unclamped rate target that does not fit the headroom	capability	maintainers	the redis-memory-surface and ioredis-mock implementations do not implement EVAL limits; proven on the memory store and the real-Redis suite (fires twice)	never
+packages/provider/tests/native-loader.spec.ts	exposes the built binding through the loader	environment	maintainers	gated on the optional N-API binding being built (pnpm run build:native); CI builds it and sets AIFUDOGS_REQUIRE_NATIVE	never
+packages/provider/tests/equivalence.spec.ts	the native and pure-JS walks are byte-identical	environment	maintainers	gated on the optional N-API binding being built (pnpm run build:native); CI builds it and sets AIFUDOGS_REQUIRE_NATIVE	never
+tests/perf/tests/llmsim-upstream.spec.ts	the llmsim adapter against a real server	environment	maintainers	gated on the optional native `llmsim` devDependency being resolvable — a checkout without it skips the live suite	never
+tests/integration/console-e2e/specs/audit.spec.ts	console E2E — audit	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/budgets.spec.ts	console E2E — budgets	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/cache.spec.ts	console E2E — cache	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/content-safety.spec.ts	console E2E — content-safety	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/credential.spec.ts	console E2E — change credential	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/degrade.spec.ts	console E2E — disable and degrade matrix	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/egress.spec.ts	console E2E — egress	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/gateway-bundle-config.spec.ts	console E2E — gateway bundle config	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/journeys.spec.ts	console E2E — cross-page journeys	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/keys.spec.ts	console E2E — keys	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/matrix.spec.ts	console E2E — capability / error / security matrix	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/observability.spec.ts	console E2E — observability reconciliation	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/org.spec.ts	console E2E — org	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/overview.spec.ts	console E2E — overview	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/plugins.spec.ts	console E2E — plugins	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/pricing.spec.ts	console E2E — pricing	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/routing.spec.ts	console E2E — routing	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/settings.spec.ts	console E2E — settings	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/spend.spec.ts	console E2E — spend	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/user-management.spec.ts	console E2E — user management / provisioning	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never
+tests/integration/console-e2e/specs/virtual-models.spec.ts	console E2E — virtual models	environment	maintainers	gated by AIFUDOGS_CONSOLE_E2E plus AIFUDOGS_CHROME and a built console — local-only, see environments.md	never

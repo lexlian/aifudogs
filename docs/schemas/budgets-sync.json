@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs budgets sync --json",
+  "description": "A dry run reports the convergence plan (dryRun true); an apply reports what it wrote and the compiled snapshot's counts.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": ["org", "dryRun", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "org": { "type": "string", "minLength": 1 },
+        "dryRun": { "const": true },
+        "changes": { "$ref": "#/definitions/changes" }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["org", "generation", "applied", "counts", "changes"],
+      "additionalProperties": false,
+      "properties": {
+        "org": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "applied": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tags", "limits", "rateLimits", "exceptions"],
+          "properties": {
+            "tags": { "type": "integer", "minimum": 0 },
+            "limits": { "type": "integer", "minimum": 0 },
+            "rateLimits": { "type": "integer", "minimum": 0 },
+            "exceptions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tags", "limits", "rateLimits", "exceptions"],
+          "properties": {
+            "tags": { "type": "integer", "minimum": 0 },
+            "limits": { "type": "integer", "minimum": 0 },
+            "rateLimits": { "type": "integer", "minimum": 0 },
+            "exceptions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "changes": { "$ref": "#/definitions/changes" }
+      }
+    }
+  ],
+  "definitions": {
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "kind", "target"],
+        "additionalProperties": false,
+        "properties": {
+          "action": { "enum": ["create", "update", "unchanged"] },
+          "kind": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

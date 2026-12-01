@@ -1,0 +1,18 @@
+obligation_id	source	level	test_file	test_name	risk	prerequisites	ci_job	status
+01-G	packages/provider/README.md	L0	packages/provider/tests/hostile-boundary.spec.ts	the SSE scanner at the hostile boundary	P0	none	workspace	W1
+01-H	packages/provider/README.md	L2	packages/provider/tests/upstream-request-contract.spec.ts	the outbound request contract	P0	none	workspace	W1
+01-I	packages/provider/README.md	L2	packages/provider/tests/upstream-request-contract.spec.ts	ends a truncated stream with a stop terminal	P0	none	workspace	W1
+02-H	packages/identity/README.md	L0	packages/identity/tests/scim-patch-fuzz.spec.ts	the SCIM PATCH fuzz corpus	P0	none	workspace	W1
+02-I	packages/identity/README.md	L0	packages/identity/tests/jwt-algorithm-confusion.spec.ts	the federated verifier against hostile tokens	P0	none	workspace	W1
+03-H	packages/chargeback/README.md	L1	packages/chargeback/tests/focus-csv-bytes.spec.ts	the FOCUS CSV byte contract	P0	none	workspace	W1
+03-J	packages/accounting/README.md	L3	packages/accounting/tests/ledger-crash.spec.ts	the append-only ledger across a crash	P0	none	workspace	W1
+06-F	packages/audit/README.md	L0	packages/audit/tests/independent-verifier.spec.ts	an independent chain verifier	P0	none	workspace	W1
+06-J	packages/audit/README.md	L0	packages/audit/tests/mode-leak.spec.ts	the audit logging modes	P0	none	workspace	W1
+07-B	packages/plugin/README.md	L0	packages/plugin/tests/failure-policy-matrix.spec.ts	the failure-policy matrix	P0	none	workspace	W1
+07-E	packages/plugin/README.md	L2	packages/plugin/tests/teardown-leak.spec.ts	teardown does not leak	P1	none	workspace	W1
+CORE-03	packages/core/README.md	L0	packages/core/tests/error-taxonomy.spec.ts	the error taxonomy contract	P0	none	workspace	W1
+BUD-02	packages/budget/README.md	L0	packages/budget/tests/window-boundaries.spec.ts	the budget window boundaries	P0	none	workspace	W1
+04-B	packages/cache/README.md	L0	packages/cache/tests/cache.spec.ts	purges one namespace and leaves the others	P1	none	workspace	deferred
+06-C	packages/guardrail/README.md	L0	packages/guardrail/tests/guardrail.spec.ts	records a reasoning hit without terminating under monitor	P1	none	workspace	deferred
+08-A	deploy/README.md	L3	tests/integration/two-instance-l7.spec.ts	two instances behind a real round-robin L7	P1	AIFUDOGS_L7_E2E=1, nginx, Redis	nightly	W1
+LOAD-01	docs/runbooks/load-harness.md	L5	tests/integration/load-omlx.spec.ts	sustains the configured concurrency without failures or degradation	P1	AIFUDOGS_LOAD_E2E=1, local oMLX, AIFUDOGS_LOCAL_LLM_KEY	none	W1

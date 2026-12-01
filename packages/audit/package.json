@@ -1,0 +1,21 @@
+{
+  "name": "@aifudogs/gateway-audit",
+  "description": "The tamper-evident audit ledger — canonical JSON, the hash chain, checkpoints, logging modes, the SIEM sink seam, and the rebuildable query index",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ]
+}

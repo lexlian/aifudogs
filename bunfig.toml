@@ -1,0 +1,8 @@
+env = false            # rely on the process environment, not Bun's .env layer
+
+[install]
+auto = "disable"       # never auto-install into pnpm's node_modules
+
+[run]
+shell = "system"       # pnpm .bin shims are POSIX shell wrappers
+bun = false            # do not alias `node` -> Bun unless a phase opts in

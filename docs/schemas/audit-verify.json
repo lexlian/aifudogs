@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "audit verify --json",
+  "description": "The self-check wrapper's pass-through verdict (always labelled), or a named refusal shared with audit status.",
+  "anyOf": [
+    {
+      "type": "object",
+      "required": ["ok", "valid", "integrity", "truncation", "label", "independentVerifier"],
+      "properties": {
+        "ok": { "type": "boolean" },
+        "valid": { "type": "boolean" },
+        "integrity": { "enum": ["verified", "broken", "unknown"] },
+        "truncation": { "enum": ["none", "detected", "unknown"] },
+        "label": { "const": "self-check, not independent evidence" },
+        "independentVerifier": { "const": "aifudogs-verify-chain / aifudogs-verify-pack" },
+        "chainId": { "type": "string", "minLength": 1 },
+        "ledgerId": { "type": "string", "minLength": 1 },
+        "manifestKid": { "type": "string", "minLength": 1 },
+        "manifestMembers": { "type": "integer", "minimum": 0 },
+        "records": { "type": "integer", "minimum": 0 },
+        "checked": { "type": "integer", "minimum": 0 },
+        "head": { "type": ["object", "null"] },
+        "checkpoints": { "type": "integer", "minimum": 0 },
+        "signaturesVerified": { "type": "integer", "minimum": 0 },
+        "witnesses": { "type": "integer", "minimum": 0 },
+        "witnessMissing": { "type": "array", "items": { "type": "object" } },
+        "anchor": { "type": ["object", "null"] },
+        "reason": { "type": "string" },
+        "message": { "type": "string" },
+        "brokenAt": { "type": "integer", "minimum": 0 },
+        "warning": { "type": "string" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "cause", "expected", "received", "next"],
+          "properties": {
+            "stage": { "enum": ["audit-verify", "audit-status", "audit"] },
+            "cause": { "type": "string", "minLength": 1 },
+            "expected": { "type": "string", "minLength": 1 },
+            "received": { "type": "string" },
+            "next": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  ]
+}

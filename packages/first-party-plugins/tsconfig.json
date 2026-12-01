@@ -1,0 +1,45 @@
+{
+  "extends": "../../config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../plugin"
+    },
+    {
+      "path": "../identity"
+    },
+    {
+      "path": "../registry"
+    },
+    {
+      "path": "../policy"
+    },
+    {
+      "path": "../guardrail"
+    },
+    {
+      "path": "../cache"
+    },
+    {
+      "path": "../compression"
+    },
+    {
+      "path": "../accounting"
+    },
+    {
+      "path": "../audit"
+    },
+    {
+      "path": "../budget"
+    }
+  ]
+}

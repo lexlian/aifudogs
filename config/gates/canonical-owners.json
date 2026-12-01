@@ -1,0 +1,115 @@
+{
+  "entries": [
+    {
+      "symbol": "ORG_LEVELS",
+      "owner": "packages/core/src/org.ts",
+      "declarationKind": "const",
+      "adapters": [
+        { "path": "packages/core/src/index.ts", "reason": "package barrel re-export of the canonical org vocabulary" },
+        { "path": "packages/policy/src/scope.ts", "reason": "policy re-export from @aifudogs/gateway-core" }
+      ]
+    },
+    {
+      "symbol": "parseSSEStream",
+      "owner": "packages/core/src/sse.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/core/src/index.ts", "reason": "package barrel re-export of the SSE decoder" }
+      ]
+    },
+    {
+      "symbol": "buildUsageRecord",
+      "owner": "packages/http/src/usage-record.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/http/src/routes/chat.ts", "reason": "thin route projection: records usage for the OpenAI-compatible chat route" },
+        { "path": "packages/http/src/routes/messages.ts", "reason": "thin route projection: records usage for the Anthropic messages route" }
+      ]
+    },
+    {
+      "symbol": "billingOf",
+      "owner": "packages/http/src/usage-record.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/http/src/routes/chat.ts", "reason": "thin route projection: derives price from the provider usage fact on the chat route" },
+        { "path": "packages/http/src/routes/messages.ts", "reason": "thin route projection: derives price from the provider usage fact on the messages route" }
+      ]
+    },
+    {
+      "symbol": "foldOperationGrant",
+      "owner": "packages/core/src/operations.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/identity/src/entitlement.ts", "reason": "entitlement evaluation consumes the canonical operation fold" },
+        { "path": "packages/control/src/migrate.ts", "reason": "control-plane migration folds legacy operation names" },
+        { "path": "packages/control/src/keys.ts", "reason": "key record projection folds declared operation grants" },
+        { "path": "packages/core/src/index.ts", "reason": "package barrel re-export of the operation vocabulary" }
+      ]
+    },
+    {
+      "symbol": "resolveCachePolicy",
+      "owner": "packages/cache/src/policy.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/cli/src/serve.ts", "reason": "composition root resolves the configured cache policy at startup" },
+        { "path": "packages/cache/src/index.ts", "reason": "package barrel re-export of the cache policy resolver" }
+      ]
+    },
+    {
+      "symbol": "isCacheable",
+      "owner": "packages/cache/src/policy.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/first-party-plugins/src/cache-response.ts", "reason": "cache-response plugin applies the shared cacheability predicate" },
+        { "path": "packages/cache/src/index.ts", "reason": "package barrel re-export of the cacheability predicate" }
+      ]
+    },
+    {
+      "symbol": "recordLine",
+      "owner": "packages/audit/src/export.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/audit/src/siem.ts", "reason": "SIEM sink serialises audit records via the canonical line encoder" }
+      ]
+    },
+    {
+      "symbol": "containFailure",
+      "owner": "packages/plugin/src/failure.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/plugin/src/chunk.ts", "reason": "chunk waterfall wraps each stage in the shared failure containment" },
+        { "path": "packages/plugin/src/runtime.ts", "reason": "plugin runtime contains every thrown handler error" },
+        { "path": "packages/plugin/src/index.ts", "reason": "package barrel re-export of the failure containment helper" }
+      ]
+    },
+    {
+      "symbol": "costOf",
+      "owner": "packages/accounting/src/cost.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/chargeback/src/focus.ts", "reason": "FOCUS export prices billable rows for the cost attribution view" },
+        { "path": "packages/chargeback/src/reconcile.ts", "reason": "reconciliation prices usage facts against the ledger" },
+        { "path": "packages/chargeback/src/close.ts", "reason": "period close prices billable rows for integer-exact split" },
+        { "path": "packages/control/src/store.ts", "reason": "control store prices key/budget ledger rows" },
+        { "path": "packages/accounting/src/index.ts", "reason": "package barrel re-export of the pricing helper" }
+      ]
+    },
+    {
+      "symbol": "bundleContentUnchanged",
+      "owner": "packages/control/src/bundle.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/control/src/index.ts", "reason": "package barrel re-export of the one changed-bundle predicate" },
+        { "path": "packages/cli/src/control.ts", "reason": "the dev restart path compares the active and freshly compiled envelopes with the control-owned rule" }
+      ]
+    },
+    {
+      "symbol": "stableSectionDigest",
+      "owner": "packages/control/src/bundle.ts",
+      "declarationKind": "function",
+      "adapters": [
+        { "path": "packages/control/src/index.ts", "reason": "package barrel re-export of the restart-stable section digest" }
+      ]
+    }
+  ]
+}

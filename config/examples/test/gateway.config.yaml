@@ -1,0 +1,129 @@
+# Example test deployment (bundle mode).
+#
+# A staging shape: no auto-publish, one approval, and its own ports, data
+# directory, audit chain and trust roots. This is a template, not a credential
+# set: see the dev example and ../README.md for the placeholders to replace.
+#
+# Generate the Ed25519 trust roots first (see ../README.md), then from the
+# repository root:
+#
+#   export AIFUDOGS_CONTROL_ADMIN_KEY="<admin credential>"
+#   export EXAMPLE_OPENAI_API_KEY="<provider key>"
+#   node packages/cli/bin/aifudogs.mjs \
+#     serve --config config/examples/test/gateway.config.yaml
+#
+# `dataDir` resolves against the current working directory, not this file.
+
+bootstrap:
+  version: 0.0.1
+  # `test` never auto-signs; console mutations stage a draft.
+  deployEnv: test
+  instanceId: example-test-data-plane
+  host: 127.0.0.1
+  port: 8081
+  dataDir: ./data/examples/test
+  timezone: UTC
+  currency: USD
+
+  controlPlane:
+    port: 9081
+    config:
+      signingKey: config/examples/keys/test/config-bundle-signing.pem
+      kid: config-bundle-test
+      approvals: single
+      publicKeys:
+        config-bundle-test: config/examples/keys/test/config-bundle-public.pem
+
+  gatewayBundle:
+    # test default: stage a draft, then validate and activate.
+    strictVersionMode: true
+    url: http://127.0.0.1:9081/admin/gateway-bundle/stream
+    tokenEnv: AIFUDOGS_CONTROL_ADMIN_KEY
+    cachePath: data/examples/test/gateway-config.bundle.json
+
+  usageShip:
+    url: http://127.0.0.1:9081/admin/api
+
+  trustRoots:
+    audit:
+      ledgerId: example-test
+      signingKey: config/examples/keys/test/audit-signing.pem
+      kid: audit-test
+      verifyKeys:
+        audit-test: config/examples/keys/test/audit-public.pem
+      witness:
+        database: data/examples/test/control.sqlite
+
+  tokenizer:
+    mode: local
+    local:
+      encoding: o200k_base
+
+deploymentConfig:
+  # Uncomment when a model server listens on a private or loopback address.
+  # egress:
+  #   allowlist:
+  #     - 127.0.0.1
+  #     - localhost
+
+  cache:
+    l0:
+      enabled: true
+    l1:
+      enabled: true
+      store: memory
+      ttlSeconds: 300
+      maxEntries: 1000
+      maxEntryBytes: 262144
+      streaming: true
+
+  compression:
+    enabled: true
+    stage: extractive
+    minTokens: 500
+    minSavings: 0.1
+    liveZoneOnly: true
+
+  pricing:
+    validFrom: '2026-01-01T00:00:00Z'
+    currency: USD
+    currencies: [USD]
+    baseCurrency: USD
+    asOf: '2026-01-01'
+    defaultSource: seed
+    catalog:
+      refresh: manual
+      timeoutMs: 30000
+
+  usageShip:
+    enabled: true
+
+  audit:
+    rotationDays: 7
+    rotationMaxBytes: 268435456  # 256 MiB
+    retentionDays: 365
+    queryWindowDays: 7
+    exportCursor: data/examples/test/audit-export-cursor.json
+
+  auditCheckpoint:
+    enabled: true
+    chainId: example-test
+    everyRecords: 1000
+    intervalSec: 0
+    retentionDays: 365
+    hold: false
+
+accessPolicy:
+  authority: control-db
+  org: example-test
+
+budget:
+  authority: control-db
+  source: control-db
+
+modelRegistry:
+  authority: control-db
+  seed: registry.yaml
+
+priceCatalog:
+  authority: report

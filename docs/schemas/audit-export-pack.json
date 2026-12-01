@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "audit export-pack --json",
+  "description": "The signed evidence-pack producer's success summary or a named fail-closed refusal.",
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "out", "chainId", "ledgerId", "kid", "signed", "members", "records", "anchors", "witness"],
+      "properties": {
+        "ok": { "const": true },
+        "out": { "type": "string", "minLength": 1 },
+        "chainId": { "type": "string", "minLength": 1 },
+        "ledgerId": { "type": "string", "minLength": 1 },
+        "kid": { "type": "string", "minLength": 1 },
+        "signed": { "type": "boolean" },
+        "members": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "records": { "type": "integer", "minimum": 0 },
+        "anchors": { "type": "integer", "minimum": 0 },
+        "witness": { "type": "integer", "minimum": 0 }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stage", "cause", "expected", "received", "next"],
+          "properties": {
+            "stage": { "const": "audit-export" },
+            "cause": { "type": "string", "minLength": 1 },
+            "expected": { "type": "string", "minLength": 1 },
+            "received": { "type": "string" },
+            "next": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  ]
+}

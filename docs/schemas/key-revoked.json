@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aifudogs keys revoke --json",
+  "description": "The revoked key's identity and its now-disabled state.",
+  "type": "object",
+  "required": ["id", "disabled"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "disabled": { "const": true }
+  }
+}

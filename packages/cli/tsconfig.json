@@ -1,0 +1,72 @@
+{
+  "extends": "../../config/tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../plugin"
+    },
+    {
+      "path": "../http"
+    },
+    {
+      "path": "../provider"
+    },
+    {
+      "path": "../registry"
+    },
+    {
+      "path": "../routing"
+    },
+    {
+      "path": "../identity"
+    },
+    {
+      "path": "../accounting"
+    },
+    {
+      "path": "../../vendor/cordis"
+    },
+    {
+      "path": "../i18n"
+    },
+    {
+      "path": "../control"
+    },
+    {
+      "path": "../policy"
+    },
+    {
+      "path": "../guardrail"
+    },
+    {
+      "path": "../first-party-plugins"
+    },
+    {
+      "path": "../compression"
+    },
+    {
+      "path": "../tokenizer"
+    },
+    {
+      "path": "../budget"
+    },
+    {
+      "path": "../llm-adapter"
+    },
+    {
+      "path": "../audit"
+    },
+    {
+      "path": "../distribution"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@aifudogs/gateway-control",
+  "description": "The control plane \u2014 the org tree, cost centres, delegated admin, the admin API, and the audit index",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "types": "./lib/types.d.ts"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-accounting": "workspace:*",
+    "@aifudogs/gateway-audit": "workspace:*",
+    "@aifudogs/gateway-budget": "workspace:*",
+    "@aifudogs/gateway-cache": "workspace:*",
+    "@aifudogs/gateway-chargeback": "workspace:*",
+    "@aifudogs/gateway-core": "workspace:*",
+    "@aifudogs/gateway-guardrail": "workspace:*",
+    "@aifudogs/gateway-identity": "workspace:*",
+    "@aifudogs/gateway-plugin": "workspace:*",
+    "@aifudogs/gateway-policy": "workspace:*",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.1",
+    "openid-client": "^6.8.9"
+  }
+}

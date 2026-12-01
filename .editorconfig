@@ -1,0 +1,58 @@
+# aifudogs — EditorConfig.
+#
+# https://editorconfig.org — supported by VS Code, JetBrains IDEs, vim
+# (with the plugin), emacs (with the package) and most other editors.
+#
+# The rules below match what the repository actually uses: two-space
+# indentation, LF line endings, a final newline, and no trailing whitespace.
+# The file pairs with `.gitattributes`: EditorConfig shapes what an editor
+# writes, `.gitattributes` shapes what Git stores.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Markdown uses two trailing spaces as a hard line break, so trailing
+# whitespace there is meaningful and must not be stripped.
+[*.md]
+trim_trailing_whitespace = false
+
+# JSON with comments.
+[*.jsonc]
+indent_size = 2
+
+# The vendored framework layer is upstream source. It is not ours to
+# reformat; see `.gitattributes`.
+[vendor/**]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# Byte-level fixtures are the subject of the test, not an input to it.
+[packages/provider/tests/fixtures/corpus/**]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# Shell scripts.
+[*.sh]
+indent_size = 2
+
+# The native SSE binding.
+[*.c]
+indent_size = 2
+[*.h]
+indent_size = 2
+
+# Makefiles require tabs.
+[{Makefile,makefile,*.mk}]
+indent_style = tab
+
+# Windows batch files.
+[*.{bat,cmd}]
+end_of_line = crlf
+indent_size = 4

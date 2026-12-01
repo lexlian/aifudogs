@@ -1,0 +1,34 @@
+{
+  "name": "@aifudogs/gateway-first-party-plugins",
+  "description": "The first-party plugin set \u2014 admission identity, authorization, routing, cache lookup, and the tool-call inspector",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "src"
+  ],
+  "dependencies": {
+    "@aifudogs/gateway-accounting": "workspace:*",
+    "@aifudogs/gateway-audit": "workspace:*",
+    "@aifudogs/gateway-budget": "workspace:*",
+    "@aifudogs/gateway-cache": "workspace:*",
+    "@aifudogs/gateway-compression": "workspace:*",
+    "@aifudogs/gateway-core": "workspace:*",
+    "@aifudogs/gateway-guardrail": "workspace:*",
+    "@aifudogs/gateway-identity": "workspace:*",
+    "@aifudogs/gateway-plugin": "workspace:*",
+    "@aifudogs/gateway-policy": "workspace:*",
+    "@aifudogs/gateway-registry": "workspace:*"
+  }
+}

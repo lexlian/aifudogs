@@ -1,0 +1,82 @@
+file	pattern	reason
+packages/accounting/tests/catalog-cache.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/accounting/tests/catalog-packaged.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/accounting/tests/catalog.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/budget/tests/timezone-validity.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/audit-prune.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/audit-status.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/budgets-branches.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/cli-branches.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/cli/tests/commands-2.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/cli/tests/commands.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/cli/tests/deployment-settings.spec.ts	vi.stubEnv	global env stub would leak into later files
+packages/cli/tests/force-prune-bundles.spec.ts	vi.stubEnv	global env stub would leak into later files
+packages/cli/tests/doctor-checks.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/cli/tests/doctor.spec.ts	vi.stubEnv	global env stub would leak into later files
+packages/cli/tests/json-output.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/keys-entitlements.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/keys-listener.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/policy-posture.spec.ts	manual	order-dependent via the policy config singleton; no source fingerprint
+packages/cli/tests/reconcile.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/registry-command.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/registry-control.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/resolvers.spec.ts	vi.stubEnv	global env stub would leak into later files
+packages/cli/tests/serve-config-2.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/serve-config.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/serve-policy-unwind.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/cli/tests/serve-seams.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/telemetry-bridge.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/console-app/tests/app-shell-session.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/audit-verify-state.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/audit.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/budget-snapshot-api.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/console-app/tests/budget-snapshot-panel.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/budgets.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/cache-savings-panel.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/content-safety.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/credential-screen.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/delegation-api.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/console-app/tests/dialog-drag.spec.tsx	vi.spyOn	spy on a shared object would leak into later files
+packages/console-app/tests/document-title.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/egress-api.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/console-app/tests/egress-screen.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/gateway-bundle-config.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/keys-failures.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/keys-screen.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/lazy-routes.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/live-event-apply.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/console-app/tests/model-dialog.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/organization.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/overview-gates.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/plugins-screen.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/pricing-catalog-api.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/pricing-editor.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/provider-dialog.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/rail-locale.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/registry-api.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/console-app/tests/routing-screen.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/screen-error-boundary.spec.tsx	vi.spyOn	spy on a shared object would leak into later files
+packages/console-app/tests/settings-locale.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/spend-actuals.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/topbar-menu.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/unit-picker.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/user-management.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/virtual-models-api.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/console-app/tests/virtual-models-panel.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/control/tests/admin-api-failures.spec.ts	env.write	writes process.env — the value would leak into later files
+packages/cli/tests/bundle-token.spec.ts	env.write	writes process.env — the value would leak into later files
+packages/first-party-plugins/tests/budget-snapshot-facts.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/http/tests/request-failures.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/http/tests/streaming.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/identity/tests/scim.spec.ts	manual	order-dependent via a static barrel import (shuffle seeds 101/202/303/404); no source fingerprint
+packages/plugin/tests/state-redis-protocol.spec.ts	vi.useFakeTimers	fake timers would outlive the file
+packages/provider/tests/native-loader.spec.ts	vi.resetModules	resets the shared module registry for later files
+packages/tokenizer/tests/provider-client.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+tests/perf/tests/budget-provision.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/accounting/tests/sources-read-branches.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/cli/tests/control-branches.spec.ts	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/cli/tests/serve-branches.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/plugin/tests/error-sink-branches.spec.ts	vi.spyOn	spy on a shared object would leak into later files
+packages/cli/tests/usage-ship-cursor.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/cli/tests/admin-client.spec.ts	vi.stubGlobal	global stub would leak into later files
+packages/cli/tests/budget-source.spec.ts	vi.stubGlobal	global stub would leak into later files

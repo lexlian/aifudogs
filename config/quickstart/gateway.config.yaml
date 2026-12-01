@@ -1,0 +1,41 @@
+# Quickstart deployment — the laptop path from the README.
+#
+#   export AIFUDOGS_CONTROL_ADMIN_KEY="$(openssl rand -hex 16)"
+#   node packages/cli/bin/aifudogs.mjs serve --config config/quickstart/gateway.config.yaml
+#   node packages/cli/bin/aifudogs.mjs keys create \
+#     --config config/quickstart/gateway.config.yaml \
+#     --name my-app --virtual-model v_chat --operations chat:complete
+#
+# It lives outside config/local/ so the published repository carries the path
+# the README runs; config/local/ is deployment material, not part of the repo.
+#
+# `deployEnv: dev` is what makes a key issued through the CLI or the console
+# publish immediately: the control plane signs a new GatewayConfigBundle and the
+# data plane installs it. Under `prod` the same write is a staged draft and the
+# data plane keeps the previous bundle until an operator activates the version.
+#
+# `dataDir` resolves against the current working directory, not this file.
+# The registry seed names the committed registry, whose target is the built-in
+# mock provider, so the quickstart needs no provider credential.
+
+bootstrap:
+  version: 0.0.1
+  deployEnv: dev
+  instanceId: quickstart
+  host: 127.0.0.1
+  port: 8080
+  dataDir: ./data/quickstart
+
+deploymentConfig:
+  maxAttempts: 3
+
+accessPolicy:
+  authority: control-db
+  org: dev
+
+modelRegistry:
+  authority: control-db
+  seed: ../registry.yaml
+
+priceCatalog:
+  authority: report

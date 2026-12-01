@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["ok", "path", "found", "providers", "models", "virtualModels", "canonicalGroups", "unresolvedCanonical", "problems"],
+  "properties": {
+    "ok": { "type": "boolean" },
+    "path": { "type": "string", "minLength": 1 },
+    "found": { "type": "boolean" },
+    "providers": { "type": "array", "items": { "type": "string" } },
+    "models": { "type": "integer", "minimum": 0 },
+    "virtualModels": {
+      "type": "array",
+      "description": "The virtual-model ids, in file order (legacy grp_ ids are valid).",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "canonicalGroups": {
+      "type": "array",
+      "description": "The canonicalId reporting groups (vendor/model); never callable.",
+      "items": {
+        "type": "object",
+        "required": ["canonicalId", "models"],
+        "properties": {
+          "canonicalId": { "type": "string", "minLength": 1 },
+          "models": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        },
+        "additionalProperties": false
+      }
+    },
+    "unresolvedCanonical": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["model", "reason"],
+        "properties": {
+          "model": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "error": { "type": "object", "additionalProperties": true }
+  },
+  "additionalProperties": false
+}

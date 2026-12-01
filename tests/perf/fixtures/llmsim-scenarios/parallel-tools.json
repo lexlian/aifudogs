@@ -1,0 +1,25 @@
+{
+  "name": "parallel-tools",
+  "description": "One step with four parallel tool calls, then an answer.",
+  "defaults": { "timing": { "ttft_ms": [20, 60], "tokens_per_sec": 600 } },
+  "steps": [
+    {
+      "turn": {
+        "type": "tool_calls",
+        "calls": [
+          { "tool": "any_read" },
+          { "tool": "any_read" },
+          { "tool": "any_read" },
+          { "tool": "any" }
+        ]
+      }
+    },
+    {
+      "turn": {
+        "type": "assistant",
+        "lorem_tokens": 200
+      }
+    }
+  ],
+  "on_exhausted": "repeat_last"
+}

@@ -1,0 +1,83 @@
+package	symbol	reason
+routing	bodyCarriesNoSecret	credential helper relocated to core; routing barrel kept for API compatibility
+routing	createProviderCredentialResolver	credential resolver relocated to core; routing barrel kept for API compatibility
+routing	createStaticCredentialResolver	credential resolver relocated to core; routing barrel kept for API compatibility
+accounting	assertLedgerRecord	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+accounting	genaiPricesLoader	the genai-prices loader instance; the loader registry reaches it by id, and `scripts/fetch-price-catalog.ts` composes it directly
+accounting	isKnownPriceSourceLoader	the price-source loader registry's public lookup surface; `scripts/fetch-price-catalog.ts` selects a loader by id
+accounting	knownPriceSourceLoaders	the price-source loader registry's public lookup surface; `scripts/fetch-price-catalog.ts` selects a loader by id
+accounting	priceRequestUsage	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+accounting	priceSourceLoader	the price-source loader registry's public lookup surface; `scripts/fetch-price-catalog.ts` selects a loader by id
+accounting	SqliteLedger	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+accounting	suggestedFileName	a price-catalog download helper exported beside the loader surface; the shipped fetch path does not name the file
+accounting	ZERO	deprecated alias for ZERO_USD, kept as public API until the removal window closes
+audit	assertVerifyKeyRetention	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+audit	canonicalBytes	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+audit	MemorySink	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+audit	refuseKeyRemoval	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+audit	verifyBatchSignature	the receiver half of the SIEM batch signature — a SIEM consumer verifies a batch with it; the shipped exporter only signs
+budget	createRedisOnceStore	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+budget	MemoryOnceStore	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+budget	onceWarningGate	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+cache	checkMinPrefix	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+cache	lintSegmentation	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	ChargebackRecord	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	FOCUS_SPEC_COMMIT	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	FOCUS_SPEC_SOURCE	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	FOCUS_SPEC_VERSION	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	focusConstraints	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	totalsByBudgetTag	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+chargeback	validateFocusCsv	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	applicationScope	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	BudgetTag	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	CatalogueGroup	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	CreatedRow	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	EntitlementGroup	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupCataloguePort	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	groupConsequences	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	groupImpact	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupImpact	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupImpactInput	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupImpactKey	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupImpactKeyRecord	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	GroupKeyConsequences	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	groupPairs	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	MemorySessionStore	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	orgDelegation	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	PostgresDatabase	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+control	ServiceAccountRevocation	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+core	bodyCarriesNoSecret	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+core	createProviderCredentialResolver	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+core	createStaticCredentialResolver	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+core	ToolCallDelta	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+first-party-plugins	uncacheableReason	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+guardrail	isRuleId	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+http	ALERT_METRICS	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+http	createMemorySpanExporter	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+http	gaugeOf	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+http	renderFiredAlerts	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+http	sampleValue	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+identity	schemaFor	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	compileBundle	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	createHmacSigner	bundle-signing helper for consumers that assemble or verify a plugin bundle; the shipped path verifies with a keyed signer it did not create
+plugin	createAlertErrorSink	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	createMemoryRedis	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	createNoopErrorSink	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	createNoopStateService	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	createTracingErrorSink	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	encodeRequestView	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	isFailurePolicy	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	parseDecision	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	phaseOrder	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	requestEventTarget	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+plugin	setControlContext	the write side of the control-context seam; the audit phase reads it and the guardrail/route phases that supply it are the scheduled writer
+plugin	setIntentClassification	the write side of the intent-classification seam; the audit phase reads it and an external classifier supplies it
+plugin	setWriteback	the write side of the response-writeback seam; the audit phase reads it and the caller that persisted the response supplies it
+policy	EntitlementSubject	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+policy	PolicyEvaluatorError	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+policy	resolveResources	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+provider	assertNativeIfRequired	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+provider	createOracleParser	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+registry	exportRegistryBundle	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export
+registry	parseModelPricing	a test-facing validator for authored pricing; the shipped path validates through the registry loader
+tokenizer	createAnthropicCountClient	no shipped non-test use at gate introduction (2026-11-18); test-facing or compatibility export

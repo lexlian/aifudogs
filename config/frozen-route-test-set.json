@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-11-19T12:00:00.000Z",
+  "description": "Frozen routing decisions replayed offline against a signed evidence pack. Each expected outcome is the served-model fact recorded in the audit chain, not a claim about model quality. The candidate digest is SHA-256 over canonical JSON (sorted keys, no whitespace) of event.metadata.candidates, matching the audit package's canonicalJson.",
+  "cases": [
+    {
+      "id": "route-chat-default",
+      "requestId": "route-chat-default",
+      "requestedModel": "v_chat",
+      "principal": {
+        "tenant": "acme",
+        "principalId": "caller",
+        "keyId": "key-1",
+        "principalType": "service_account",
+        "roles": ["chat"]
+      },
+      "dataClass": "general",
+      "expected": {
+        "servedModel": "chat-2026-00",
+        "provider": "p0",
+        "routeReason": "registry:v_chat",
+        "candidatesDigest": "d30825558e203641545cbfd934bf2bf18f47f9473faccc46d957f1693bfba313"
+      }
+    },
+    {
+      "id": "route-code-tier",
+      "requestId": "route-code-tier",
+      "requestedModel": "v_code",
+      "principal": {
+        "tenant": "acme",
+        "principalId": "dev-bot",
+        "keyId": "key-code",
+        "principalType": "workload",
+        "roles": ["code"]
+      },
+      "dataClass": "internal",
+      "expected": {
+        "servedModel": "code-2026-02",
+        "provider": "p-gpu",
+        "routeReason": "capability:code",
+        "candidatesDigest": "04a4cec7f2aa48bd499a950cf68f92d8b39b4a8f40474423414da690fd5ba5ed"
+      }
+    },
+    {
+      "id": "route-restricted-residency",
+      "requestId": "route-restricted-residency",
+      "requestedModel": "v_restricted",
+      "principal": {
+        "tenant": "acme",
+        "principalId": "eu-analyst",
+        "keyId": "key-eu",
+        "principalType": "human",
+        "dataRegion": "eu",
+        "roles": ["analyst"]
+      },
+      "dataClass": "restricted",
+      "expected": {
+        "servedModel": "eu-restricted-2026-00",
+        "provider": "p-eu",
+        "routeReason": "policy:residency:eu",
+        "candidatesDigest": "eb2bbbcbb566768b178a70b5ddca4ce19729b09cc9db653570da6342b2f123ae"
+      }
+    },
+    {
+      "id": "route-failover",
+      "requestId": "route-failover",
+      "requestedModel": "v_chat",
+      "principal": {
+        "tenant": "acme",
+        "principalId": "caller",
+        "keyId": "key-1",
+        "principalType": "service_account",
+        "roles": ["chat"]
+      },
+      "dataClass": "general",
+      "expected": {
+        "servedModel": "chat-2026-01",
+        "provider": "p1",
+        "routeReason": "failover:primary-unavailable",
+        "candidatesDigest": "5cb3ebc3029f51d49b75cbfd5eaf0572a540ef27641b98a0b0df1289ce7142b9"
+      }
+    },
+    {
+      "id": "route-single-target",
+      "requestId": "route-single-target",
+      "requestedModel": "v_health",
+      "principal": {
+        "tenant": "acme",
+        "principalId": "monitor",
+        "keyId": "key-health",
+        "principalType": "workload",
+        "roles": ["health"]
+      },
+      "dataClass": "general",
+      "expected": {
+        "servedModel": "health-2026-00",
+        "provider": "p0",
+        "routeReason": "registry:v_health"
+      }
+    }
+  ]
+}

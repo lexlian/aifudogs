@@ -1,0 +1,20 @@
+data: {"id":"c0","choices":[{"index":0,"delta":{"content":"turn0A"}}]}
+
+data: {"id":"c0","choices":[{"index":0,"delta":{"content":"turn0B"}}]}
+
+data: {"id":"c0","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"c1","choices":[{"index":0,"delta":{"content":"turn1A"}}]}
+
+data: {"id":"c1","choices":[{"index":0,"delta":{"content":"turn1B"}}]}
+
+data: {"id":"c1","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: {"id":"c2","choices":[{"index":0,"delta":{"content":"turn2A"}}]}
+
+data: {"id":"c2","choices":[{"index":0,"delta":{"content":"turn2B"}}]}
+
+data: {"id":"c2","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]
+

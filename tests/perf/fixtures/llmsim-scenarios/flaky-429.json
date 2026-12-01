@@ -1,0 +1,28 @@
+{
+  "name": "flaky-429",
+  "description": "The first call is rate limited; the retry proceeds through three rounds.",
+  "defaults": { "timing": { "ttft_ms": [20, 60], "tokens_per_sec": 600 } },
+  "steps": [
+    {
+      "fail_first": [{ "kind": "rate_limit", "retry_after_ms": 1000 }],
+      "turn": {
+        "type": "mixed",
+        "text": "Retrying after the rate limit.",
+        "calls": [{ "tool": "any_read" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "tool_calls",
+        "calls": [{ "tool": "any_read" }, { "tool": "any_read" }]
+      }
+    },
+    {
+      "turn": {
+        "type": "assistant",
+        "lorem_tokens": 200
+      }
+    }
+  ],
+  "on_exhausted": "repeat_last"
+}

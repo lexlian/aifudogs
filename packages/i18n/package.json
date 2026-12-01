@@ -1,0 +1,22 @@
+{
+  "name": "@aifudogs/gateway-i18n",
+  "description": "Locale-driven message bundles — English and Simplified Chinese",
+  "version": "0.0.1",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./sync": {
+      "types": "./lib/sync.d.ts",
+      "default": "./lib/sync.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "src"]
+}

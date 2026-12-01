@@ -1,0 +1,110 @@
+name: Bug report
+description: The gateway does not behave as documented, or fails in a way that needs a fix
+title: "[bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Two notes before you start:
+
+        * **Never paste credentials.** Remove provider keys, virtual keys
+          (`sk-gw-…`), the `AIFUDOGS_CONTROL_ADMIN_KEY`, and any customer
+          traffic from the text below.
+        * **If the report concerns a vulnerability**, do not use this form —
+          use the private channel in [`SECURITY.md`](../../SECURITY.md).
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which surface is affected?
+      options:
+        - Data plane — chat completions, streaming, routing, providers
+        - Control plane — budgets, audit, chargeback, policy bundles
+        - Console — the admin SPA
+        - CLI — `aifudogs <command>`
+        - Native SSE scanner
+        - Vendored Cordis framework layer
+        - Build, CI, or release
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Gateway version
+      description: The output of `aifudogs version --json`.
+      placeholder: '{ "name": "@aifudogs/gateway-cli", "version": "0.0.1", "node": "24.9.0" }'
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you observed, including the exact error text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: The documented behaviour, or what a correct result looks like.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: |
+        The smallest command or request that shows it. A `curl` transcript is
+        ideal. Include the request and the response, with any key replaced by
+        `sk-gw-…`.
+      placeholder: |
+        curl -sS http://127.0.0.1:8080/v1/chat/completions \
+          -H 'authorization: Bearer sk-gw-…' \
+          -H 'content-type: application/json' \
+          -d '{"model":"<provider>/<model>","messages":[{"role":"user","content":"hi"}]}'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment shape
+      options:
+        - Local (`aifudogs serve` on loopback)
+        - Container
+        - Kubernetes
+        - Single-file bundle
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        The relevant log lines, with secrets removed. Paste only what is
+        needed to show the failure.
+      render: shell
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Configuration, plugin behaviour, a link to a document, or a workaround you found.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have removed every credential and customer datum from this report.
+        - label: I have checked that this is not already reported in this repository.
