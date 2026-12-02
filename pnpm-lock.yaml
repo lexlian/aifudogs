@@ -18,6 +18,9 @@ overrides:
   zod: 4.6.6
   tar: 8.0.2
 
+patchedDependencies:
+  node-gyp@13.1.0: 6cb6ea8595f76862ef7669b1f009ca28f124902745bd95df2b003bbfd2004f81
+
 importers:
 
   .:
@@ -130,7 +133,7 @@ importers:
         version: 0.9.0
       node-gyp:
         specifier: ^13.1.0
-        version: 13.1.0
+        version: 13.1.0(patch_hash=6cb6ea8595f76862ef7669b1f009ca28f124902745bd95df2b003bbfd2004f81)
       oxlint:
         specifier: 1.95.0
         version: 1.95.0
@@ -5310,7 +5313,7 @@ snapshots:
       node-addon-require-builtin-win32-ia32-msvc: 0.1.10
       node-addon-require-builtin-win32-x64-msvc: 0.1.10
 
-  node-gyp@13.1.0:
+  node-gyp@13.1.0(patch_hash=6cb6ea8595f76862ef7669b1f009ca28f124902745bd95df2b003bbfd2004f81):
     dependencies:
       env-paths: 2.2.1
       exponential-backoff: 3.1.3
