@@ -32,11 +32,15 @@ overrides:
   'cross-spawn': '7.1.0'
   'casbin>csv-parse': '7.0.2'
   'cacache>glob': '14.0.6'
-  'glob@>=9>minimatch': '11.0.5'
-  '@typescript-eslint/typescript-estree>minimatch': '11.0.5'
-  'casbin>minimatch': '11.0.5'
+  'glob@>=9>minimatch': '11.0.10'
+  '@typescript-eslint/typescript-estree>minimatch': '11.0.10'
+  'casbin>minimatch': '11.0.10'
   'exceljs>uuid': '11.1.1'
   'zod': '4.6.6'
+  # GHSA-25mm-r35j-6hgm is a regression introduced in tar 7.5.22 and
+  # fixed only in 8.0.0, which is a major bump outside every consumer's
+  # ^7.4.3 range. 7.5.21 is the last pre-regression patch.
+  'tar': '7.5.21'
 
 peerDependencyRules:
   allowedVersions:
