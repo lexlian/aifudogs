@@ -13,6 +13,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 COPY config/tsconfig.base.json config/gateway.config.yaml config/registry.yaml ./config/
 COPY config/container ./config/container
 COPY .bun-version bunfig.toml ./
+COPY patches ./patches
 COPY packages ./packages
 COPY vendor ./vendor
 COPY scripts ./scripts
