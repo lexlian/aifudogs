@@ -37,10 +37,11 @@ overrides:
   'casbin>minimatch': '11.0.10'
   'exceljs>uuid': '11.1.1'
   'zod': '4.6.6'
-  # GHSA-25mm-r35j-6hgm is a regression introduced in tar 7.5.22 and
-  # fixed only in 8.0.0, which is a major bump outside every consumer's
-  # ^7.4.3 range. 7.5.21 is the last pre-regression patch.
-  'tar': '7.5.21'
+  # GHSA-ph3c-p786-j4rp fixes in tar 7.5.24, but the remaining advisories in
+  # the same 2026-12-02 batch are fixed only in 8.0.0 and 8.0.2; 8.0.2 is the
+  # first release clear of all of them. node-gyp is the only consumer and its
+  # install path (download + extract headers) is covered by the probe.
+  'tar': '8.0.2'
 
 peerDependencyRules:
   allowedVersions:
