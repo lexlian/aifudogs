@@ -1,64 +1,54 @@
 name: Feature request
-description: Propose a capability the gateway should have
-title: "[feature] "
-labels:
-  - enhancement
+description: Suggest an idea for this project
+title: "[Feature]: "
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        The gateway's design is written down in
-        [`docs/enterprise-llm-gateway-design.md`](../../docs/enterprise-llm-gateway-design.md)
-        and its principles are listed in `AGENTS.md`. A request that changes a
-        principle, or that would need one changed, is worth raising here so
-        the trade-off can be discussed rather than assumed.
+        Thanks for taking the time to fill out this feature request! You can
+        write in English or 中文.
+
+        Check the existing issues and
+        [discussions](https://github.com/lexlian/aifudogs/discussions) first.
+        Security problems do not belong here; use
+        [SECURITY.md](https://github.com/lexlian/aifudogs/blob/main/SECURITY.md).
 
   - type: textarea
     id: problem
     attributes:
-      label: The problem
-      description: |
-        What is hard or impossible today, and who it affects. Describe the
-        situation, not the solution — the solution is one of several ways to
-        answer the problem.
-    validations:
-      required: true
-
-  - type: dropdown
-    id: surface
-    attributes:
-      label: Affected surface
-      options:
-        - Data plane
-        - Control plane
-        - Console
-        - CLI
-        - Plugin API
-        - Provider adapters
-        - Deployment, packaging, or release
-        - Documentation only
-        - Not sure
+      label: Is your feature request related to a problem? Please describe.
+      description: A clear and concise description of what the problem is.
+      placeholder: "I'm always frustrated when ..."
     validations:
       required: true
 
   - type: textarea
-    id: compliance
+    id: solution
     attributes:
-      label: Compliance or governance angle
-      description: |
-        Optional. Does this touch audit evidence, budget enforcement, tenant
-        isolation, data residency, the licence boundary (Apache-2.0, AP5), or
-        the plugin boundary (AP6)?
-      placeholder: "None — this is a functional request."
+      label: Describe the solution you'd like
+      description: A clear and concise description of what you want to happen.
+    validations:
+      required: true
 
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
-      description: What have you already tried, and why it does not work?
+      label: Describe alternatives you've considered
+      description: A clear and concise description of any alternative solutions or features you've considered.
 
   - type: textarea
-    id: extra
+    id: additional-context
     attributes:
-      label: Anything else
-      description: A design sketch, a link to a prior art project, a benchmark, or a rollout concern.
+      label: Additional context
+      description: Add any other context or screenshots about the feature request here.
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you submit
+      options:
+        - label: I have searched the existing issues and discussions and did not find a duplicate.
+          required: true
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/lexlian/aifudogs/blob/main/CODE_OF_CONDUCT.md).
+          required: true

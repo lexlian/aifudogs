@@ -1,110 +1,99 @@
 name: Bug report
-description: The gateway does not behave as documented, or fails in a way that needs a fix
-title: "[bug] "
-labels:
-  - bug
+description: Create a report to help us improve
+title: "[Bug]: "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Two notes before you start:
+        Thanks for taking the time to fill out this bug report! You can write in
+        English or 中文.
 
-        * **Never paste credentials.** Remove provider keys, virtual keys
-          (`sk-gw-…`), the `AIFUDOGS_CONTROL_ADMIN_KEY`, and any customer
-          traffic from the text below.
-        * **If the report concerns a vulnerability**, do not use this form —
-          use the private channel in [`SECURITY.md`](../../SECURITY.md).
+        **Do not paste credentials.** Remove provider keys, virtual keys
+        (`sk-gw-…`), `AIFUDOGS_CONTROL_ADMIN_KEY`, and real prompts or
+        completions. If this is a security vulnerability, use the private
+        channel in [SECURITY.md](https://github.com/lexlian/aifudogs/blob/main/SECURITY.md)
+        instead.
+
+  - type: textarea
+    id: describe-the-bug
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+      placeholder: Tell us what you see!
+    validations:
+      required: true
+
+  - type: textarea
+    id: to-reproduce
+    attributes:
+      label: To Reproduce
+      description: "Steps to reproduce the behavior:"
+      placeholder: |
+        1. Start the gateway with `aifudogs serve`
+        2. Send this request: ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: A clear and concise description of what you expected to happen.
+    validations:
+      required: true
 
   - type: dropdown
-    id: component
-    attributes:
-      label: Component
-      description: Which surface is affected?
-      options:
-        - Data plane — chat completions, streaming, routing, providers
-        - Control plane — budgets, audit, chargeback, policy bundles
-        - Console — the admin SPA
-        - CLI — `aifudogs <command>`
-        - Native SSE scanner
-        - Vendored Cordis framework layer
-        - Build, CI, or release
-        - Not sure
-    validations:
-      required: true
-
-  - type: input
     id: version
     attributes:
-      label: Gateway version
-      description: The output of `aifudogs version --json`.
-      placeholder: '{ "name": "@aifudogs/gateway-cli", "version": "0.0.2", "node": "26.0.0" }'
-    validations:
-      required: true
-
-  - type: textarea
-    id: what-happened
-    attributes:
-      label: What happened
-      description: What you observed, including the exact error text.
-    validations:
-      required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: What you expected
-      description: The documented behaviour, or what a correct result looks like.
-    validations:
-      required: true
-
-  - type: textarea
-    id: reproduction
-    attributes:
-      label: Reproduction
-      description: |
-        The smallest command or request that shows it. A `curl` transcript is
-        ideal. Include the request and the response, with any key replaced by
-        `sk-gw-…`.
-      placeholder: |
-        curl -sS http://127.0.0.1:8080/v1/chat/completions \
-          -H 'authorization: Bearer sk-gw-…' \
-          -H 'content-type: application/json' \
-          -d '{"model":"<provider>/<model>","messages":[{"role":"user","content":"hi"}]}'
+      label: Version
+      description: What version of aifudogs are you running?
+      options:
+        - 0.0.2 (Current)
+        - 0.0.1
+        - Older or not sure
+      default: 0
     validations:
       required: true
 
   - type: dropdown
     id: deployment
     attributes:
-      label: Deployment shape
+      label: How are you running aifudogs?
       options:
-        - Local (`aifudogs serve` on loopback)
-        - Container
+        - aifudogs serve on my machine
+        - Docker or another container
         - Kubernetes
         - Single-file bundle
-        - Other
-    validations:
-      required: true
+        - From source
+        - Not sure
 
   - type: textarea
     id: logs
     attributes:
-      label: Logs
-      description: |
-        The relevant log lines, with secrets removed. Paste only what is
-        needed to show the failure.
+      label: Relevant log output
+      description: Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks. Remove any secrets first.
       render: shell
 
   - type: textarea
-    id: extra
+    id: screenshots
     attributes:
-      label: Anything else
-      description: Configuration, plugin behaviour, a link to a document, or a workaround you found.
+      label: Screenshots
+      description: If applicable, add screenshots to help explain your problem. Drag them into this box, and cover any key or customer data first.
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here, such as the provider and model.
 
   - type: checkboxes
-    id: checks
+    id: terms
     attributes:
       label: Before you submit
       options:
-        - label: I have removed every credential and customer datum from this report.
-        - label: I have checked that this is not already reported in this repository.
+        - label: I have searched the existing issues and did not find a duplicate.
+          required: true
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/lexlian/aifudogs/blob/main/CODE_OF_CONDUCT.md).
+          required: true
