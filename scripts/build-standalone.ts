@@ -12,12 +12,30 @@
  */
 
 import { chmodSync, copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build } from 'esbuild'
+import { build, type Plugin } from 'esbuild'
 
 const root = resolve(fileURLToPath(import.meta.url), '../..')
 const outdir = join(root, 'dist')
+
+/**
+ * `unicode-properties` (reached through fontkit/pdfkit) loads its Unicode trie
+ * with `readFileSync(new URL('./data.trie', import.meta.url))`. Inside the
+ * single-file bundle `import.meta.url` is `dist/aifudogs.mjs`, so that read
+ * looks for `dist/data.trie` and fails on the first PDF render. The package's
+ * own `#binary-trie` import map has a browser entry that inlines the same trie
+ * as base64; Node's condition order picks the file-reading one, so the bundle
+ * resolves the specifier to the browser loader explicitly.
+ */
+const inlineUnicodeTrie: Plugin = {
+  name: 'inline-unicode-properties-trie',
+  setup(esbuild) {
+    esbuild.onResolve({ filter: /^#binary-trie$/ }, (args) => ({
+      path: join(dirname(args.importer), 'binaryTrie.browser.js'),
+    }))
+  },
+}
 
 await build({
   entryPoints: [join(root, 'packages/cli/src/entry.ts')],
@@ -29,6 +47,7 @@ await build({
   sourcemap: true,
   // Node builtins, including node:sqlite, stay external.
   external: ['node:*'],
+  plugins: [inlineUnicodeTrie],
   banner: {
     js: [
       '#!/usr/bin/env node',
