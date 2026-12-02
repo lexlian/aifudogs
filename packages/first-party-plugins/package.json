@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-first-party-plugins",
   "description": "The first-party plugin set \u2014 admission identity, authorization, routing, cache lookup, and the tool-call inspector",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

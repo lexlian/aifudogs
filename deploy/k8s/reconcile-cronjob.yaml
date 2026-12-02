@@ -29,7 +29,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: reconcile
-              image: aifudogs/gateway:0.0.1
+              image: aifudogs/gateway:0.0.2
               args:
                 - control
                 - reconcile

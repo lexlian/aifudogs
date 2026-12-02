@@ -531,8 +531,8 @@ pnpm run build:standalone
 ```
 
 ```bash
-docker build -t aifudogs/gateway:0.0.1 .
-docker run --rm -p 8080:8080 -p 9080:9080 aifudogs/gateway:0.0.1
+docker build -t aifudogs/gateway:0.0.2 .
+docker run --rm -p 8080:8080 -p 9080:9080 aifudogs/gateway:0.0.2
 ```
 
 The entrypoint fills both listen addresses with the container's concrete IP —
@@ -561,7 +561,7 @@ docker run --rm -p 8080:8080 -p 9080:9080 \
   -v "$PWD/deployment/gateway.config.yaml:/app/gateway.config.yaml:ro" \
   -v "$PWD/config/registry.yaml:/app/registry.yaml:ro" \
   -v "$PWD/data:/app/data" \
-  aifudogs/gateway:0.0.1
+  aifudogs/gateway:0.0.2
 ```
 
 The config's `identityFile` must name the path **inside** the container

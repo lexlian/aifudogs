@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-budget",
   "description": "Budget snapshots, windows, reload, and the source seam",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

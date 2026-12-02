@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-guardrail",
   "description": "Tier-A content guardrail \u2014 deterministic PII and secret detection at egress, and a sliding-window inspector over the streamed response",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

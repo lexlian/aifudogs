@@ -8,6 +8,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version in `package.json` is the version this file must account for; the
 `verify:repo-hygiene` gate fails when it does not.
 
+## [0.0.2] - 2026-12-02
+
+A maintenance release: the CI lanes are split so a push stays fast, the
+dependency tree is refreshed, and the standalone bundle and container path are
+proven end to end again.
+
+### Changed
+
+- Node 26 LTS is the runtime in `engines`, the Dockerfile and both workflows.
+  pnpm stays pinned at 11.13.1 because 11.29 refuses this workspace's local
+  subdependencies.
+- Push/PR CI runs only the carrier and unit lanes (`bun run test:unit`). The
+  integration lane, the full suite, the coverage ratchet and patch gates, the
+  live Keycloak/SCIM round trip, the nginx L7 statelessness and rolling-deploy
+  evidence, and the console walk in headless Chrome moved to a nightly
+  workflow that fails when a prerequisite is absent instead of skipping.
+- The test-lane budget step is out of push CI; the script remains for local
+  use, and Vitest is quiet when `CI` is set.
+- Refreshed the tooling group: Vitest 5, `@vitest/coverage-v8` 5, ESLint 10,
+  oxlint 1.95, Vite 8.4 and node-gyp 13. TypeScript stays on 6, `baseUrl` is
+  gone from the shared tsconfig, and Dependabot ignores `typescript >= 7`
+  until typescript-eslint can parse it.
+- Refreshed the runtime group: `js-yaml` 5, `ioredis` 6, `jose` 6.2,
+  `openid-client` 6.9, `pdfkit` 0.21, `@pydantic/genai-prices` 0.2.5 and
+  `@deepseek-ai/dsh-scope` 0.2.2-rc.5.
+
+### Fixed
+
+- The single-file bundle inlines the `unicode-properties` trie through its
+  browser loader instead of reading `dist/data.trie` beside `import.meta.url`,
+  a file the bundle does not ship.
+- `js-yaml` 5 throws on an empty document where version 4 returned
+  `undefined`; the CLI's `loadYaml()` wrapper restores the contract callers
+  rely on, so a whitespace-only config still takes the defaults path.
+- `@deepseek-ai/cordis` is a direct link dependency of the plugin package, so
+  one Cordis instance serves the tree and the scope filter's module-local
+  symbol actually filters.
+- node-gyp 13 streams the headers download through a checksum transform into
+  `tar.extract()`, whose streaming form tar 8 removed; a pnpm patch hands the
+  stream to `Unpack` with the `fs/promises` API, and the container build stage
+  copies `patches/` before `pnpm install --frozen-lockfile`.
+
+### Security
+
+- Cleared the 2026-12-01/02 OSV findings with scoped overrides: `cross-spawn`
+  7.1.0, `casbin>csv-parse` 7.0.2, `cacache>glob` 14.0.6, `minimatch` 11.0.10
+  for the three parents that requested an affected range, `exceljs>uuid`
+  11.1.1, `zod` 4.6.6 and `tar` 8.0.2.
+
 ## [0.0.1] - 2026-12-01
 
 The first public release: an enterprise LLM gateway with a control plane, an

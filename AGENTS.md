@@ -52,6 +52,7 @@ block, so it cannot drift from `package.json`:
 <!-- verify:all-chain:end -->
 
 - Bun 1.4.4 is the launcher (`.bun-version`, `bunfig.toml`); pnpm owns the lockfile, `run.bun = false` keeps Node as script executor. `bun --bun run test` is an opt-in experiment; coverage and CI stay on Node.
+- Node 26 LTS is the runtime (`engines`). Push/PR CI runs only `bun run test:unit`; the nightly workflow owns the full suite, coverage, Keycloak/SCIM, nginx L7 and the console browser walk.
 - `node scripts/verify-*.ts` and `gen-*.ts` run on Node's native type stripping — no `tsx`.
 - **The N-API scanner is not built by an install script** — `bun run build:native` compiles `packages/native-sse`; without it the pure-JS scanner runs. CI builds it and sets `AIFUDOGS_REQUIRE_NATIVE=1` so the equivalence suite cannot pass by falling back.
 

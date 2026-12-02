@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-cli",
   "description": "The aifudogs CLI — serve, admin, doctor, config, keys, vendor, version",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/main.js",

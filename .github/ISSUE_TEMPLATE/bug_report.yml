@@ -37,7 +37,7 @@ body:
     attributes:
       label: Gateway version
       description: The output of `aifudogs version --json`.
-      placeholder: '{ "name": "@aifudogs/gateway-cli", "version": "0.0.1", "node": "26.0.0" }'
+      placeholder: '{ "name": "@aifudogs/gateway-cli", "version": "0.0.2", "node": "26.0.0" }'
     validations:
       required: true
 

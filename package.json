@@ -1,6 +1,6 @@
 {
   "name": "aifudogs",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Enterprise LLM AI gateway — OpenAI-compatible data plane, control plane and admin console",
   "license": "Apache-2.0",
   "repository": {

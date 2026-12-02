@@ -92,7 +92,7 @@ long-term-support branch, and there are no backports to older minors.
 
 | Version | Supported | Notes |
 |---|---|---|
-| `0.0.1` | ✅ | Current release. |
+| `0.0.2` | ✅ | Current release. |
 | `0.0.x` | ✅ | Patch releases of the current line. |
 
 Every first-party source file carries `// SPDX-License-Identifier: Apache-2.0`

@@ -682,7 +682,7 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 |---|---|
 | 源码 | `pnpm run build && ./packages/cli/bin/aifudogs.mjs serve` |
 | 单文件 | `pnpm run build:standalone && ./dist/aifudogs serve` |
-| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.1` |
+| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
 | 原型数据面 | `pnpm run smoke`（15 项检查，进程内；无 CLI） |
 
 容器镜像只包含单文件打包产物；运行期镜像没有
@@ -725,8 +725,8 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 身份与审计背后的 RFC，以及各汇背后的 vendor API；
 索引在 [`docs/specs/README.md`](specs/README.md) 中。
 
-截至 2026-12-01，`bun run test` 在 604 个 spec 文件上运行 7,206 个用例
-（7,020 通过 / 186 跳过），没有本地模型服务器
+截至 2026-12-02，`bun run test` 在 603 个 spec 文件上运行 7,213 个用例
+（7,027 通过 / 186 跳过），没有本地模型服务器
 （旧的 8,178 / 553、带 oMLX 的 354 / 360 和 4,904 / 442 计数已过时）；
 `AIFUDOGS_REQUIRE_NATIVE=1` 让原生绑定测试失败而不是回退。
 推送/PR 的 CI 只运行 carriers 与 unit 通道；集成通道、完整套件以及
@@ -796,3 +796,10 @@ Cordis 作用域为 peer。如果该 peer 从 registry 解析，就会存在**�
 `link:vendor/cordis`，根依赖同一个 link，且 `vitest.config.ts`
 内联 `dsh-scope`，使其框架 import 使用同一个别名。
 `packages/plugin/tests/instance.spec.ts` 证明了这一性质。
+
+**打过补丁的 node-gyp。** tar 8 移除了 `extract()` 的流式形式，但 node-gyp 13
+仍把 headers 下载流经过校验和变换后管道进它，因此冷 `--devdir` 会以
+`extract needs input or file` 失败。`patches/node-gyp@13.1.0.patch` 把流交给
+使用 `fs/promises` 的 `Unpack`，Docker 构建阶段在
+`pnpm install --frozen-lockfile` 之前复制 `patches/`。升级 node-gyp 或 tar
+会使该陷阱复现，直到在冷 devdir 上重新验证 `bun run build:native`。

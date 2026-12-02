@@ -215,7 +215,8 @@ claims that have a code anchor.
 
 This is the sequence the repository is tested against: both planes, a key that
 holds a virtual model, a call through the mock provider, then the diagnostics.
-It needs Node and pnpm.
+It needs Node 26 LTS or newer and pnpm 11.13.1, the version `packageManager`
+pins.
 
 ```bash
 # 1. install and build once — the bin shim loads lib/main.js
@@ -346,7 +347,7 @@ committed file.
 ```bash
 pnpm install
 bun run build               # tsc -b — emits lib/ for every package, then the console bundle
-bun run test                # vitest: unit + carriers + integration, 7,206 cases in 604 spec files (2026-12-01)
+bun run test                # vitest: unit + carriers + integration, 7,213 cases in 603 spec files (2026-12-02)
 bun run test:unit           # carriers + unit only; the <10 s developer loop
 bun run lint                # oxlint
 bun run verify:all          # 38 gates: boundary, deps, layout, licences, vendor ×2,

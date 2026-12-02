@@ -698,7 +698,7 @@ Deployment paths:
 |---|---|
 | Source | `pnpm run build && ./packages/cli/bin/aifudogs.mjs serve` |
 | Single file | `pnpm run build:standalone && ./dist/aifudogs serve` |
-| Container | `docker run -p 8080:8080 aifudogs/gateway:0.0.1` |
+| Container | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
 | Prototype data plane | `pnpm run smoke` (15 checks, in-process; no CLI) |
 
 The container image ships only the standalone bundle; the runtime image has no
@@ -741,8 +741,8 @@ The external standards those gates bind to — FOCUS, CycloneDX, SPDX, OSV, the
 RFCs behind identity and audit, and the vendor APIs behind the sinks — are
 indexed in [`docs/specs/README.md`](specs/README.md).
 
-As of 2026-12-01, `bun run test` runs 7,206 cases across 604 spec files
-(7,020 passed / 186 skipped) without a local model server (the older 8,178 /
+As of 2026-12-02, `bun run test` runs 7,213 cases across 603 spec files
+(7,027 passed / 186 skipped) without a local model server (the older 8,178 /
 553, 354 / 360-with-oMLX and 4,904 / 442 counts are stale);
 `AIFUDOGS_REQUIRE_NATIVE=1` makes the native-binding suite fail rather than fall
 back. Push/PR CI runs only the carrier and unit lanes; the integration lane, the
@@ -813,3 +813,11 @@ every listener is admitted. `pnpm-workspace.yaml` overrides the scope to
 `link:vendor/cordis`, the root depends on the same link, and `vitest.config.ts`
 inlines `dsh-scope` so its framework import uses the same alias.
 `packages/plugin/tests/instance.spec.ts` proves the property.
+
+**The patched node-gyp.** tar 8 removed `extract()`'s streaming form, but
+node-gyp 13 still pipes the headers download through a checksum transform into
+it, so a cold `--devdir` fails with `extract needs input or file`.
+`patches/node-gyp@13.1.0.patch` hands the stream to `Unpack` with the
+`fs/promises` API, and the Docker build stage copies `patches/` before
+`pnpm install --frozen-lockfile`. Bumping node-gyp or tar reopens the trap
+until `bun run build:native` is re-proven on a cold devdir.

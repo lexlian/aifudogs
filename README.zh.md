@@ -185,7 +185,7 @@ L0 缓存感知会标注 Anthropic `cache_control` 与 OpenAI `prompt_cache_key`
 ## 4. 快速开始
 
 这就是仓库测试时走的顺序：两个平面、一把持有虚拟模型的密钥、一次经由 mock
-提供商的调用，最后是诊断。只需要 Node 和 pnpm。
+提供商的调用，最后是诊断。需要 Node 26 LTS 或更高版本，以及 pnpm 11.13.1（`packageManager` 固定的版本）。
 
 ```bash
 # 1. install and build once — the bin shim loads lib/main.js
@@ -302,7 +302,7 @@ config check` 只校验、不启动任何东西；`aifudogs config dump` 打印�
 ```bash
 pnpm install
 bun run build               # tsc -b — emits lib/ for every package, then the console bundle
-bun run test                # vitest: unit + carriers + integration, 7,206 cases in 604 spec files (2026-12-01)
+bun run test                # vitest: unit + carriers + integration, 7,213 cases in 603 spec files (2026-12-02)
 bun run test:unit           # carriers + unit only; the <10 s developer loop
 bun run lint                # oxlint
 bun run verify:all          # 38 gates: boundary, deps, layout, licences, vendor ×2,

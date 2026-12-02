@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-accounting",
   "description": "Usage normalization, effective-dated rate cards, cost composition, the append-only ledger, and the pre-flight estimator",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

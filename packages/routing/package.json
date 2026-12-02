@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-routing",
   "description": "Tier resolution, candidate ordering, fallback classification, retry mapping, and credential injection",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

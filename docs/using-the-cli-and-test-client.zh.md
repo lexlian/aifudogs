@@ -517,8 +517,8 @@ pnpm run build:standalone
 ```
 
 ```bash
-docker build -t aifudogs/gateway:0.0.1 .
-docker run --rm -p 8080:8080 -e AIFUDOGS_ADMIN_KEY=change-me aifudogs/gateway:0.0.1
+docker build -t aifudogs/gateway:0.0.2 .
+docker run --rm -p 8080:8080 -e AIFUDOGS_ADMIN_KEY=change-me aifudogs/gateway:0.0.2
 ```
 
 要用真实的配置和身份，请挂载它们，并在 `serve` 之后传入配置：
@@ -528,7 +528,7 @@ docker run --rm -p 8080:8080 \
   -v "$PWD/config/gateway.config.yaml:/app/gateway.config.yaml:ro" \
   -v "$PWD/config/registry.yaml:/app/registry.yaml:ro" \
   -v "$PWD/data:/data" \
-  aifudogs/gateway:0.0.1 serve --host 0.0.0.0 --port 8080 --config /app/gateway.config.yaml
+  aifudogs/gateway:0.0.2 serve --host 0.0.0.0 --port 8080 --config /app/gateway.config.yaml
 ```
 
 配置中的 `identityFile` 必须指明**容器内部**的路径
