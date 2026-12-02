@@ -27,6 +27,7 @@
   ],
   "dependencies": {
     "@aifudogs/gateway-core": "workspace:*",
+    "@deepseek-ai/cordis": "link:../../vendor/cordis",
     "@deepseek-ai/dsh-scope": "0.2.2-rc.5"
   },
   "peerDependencies": {
