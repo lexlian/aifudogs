@@ -18,7 +18,7 @@ import type { PriceCatalog } from '@aifudogs/gateway-accounting'
 /**
  * The `@pydantic/genai-prices` ingestion.
  *
- * The data the package bundles is pinned at 0.2.3, so these assertions are
+ * The data the package bundles is pinned at 0.2.5, so these assertions are
  * deterministic. Nothing here touches the network, a clock, or a timer: every
  * instant is stated explicitly.
  */
@@ -39,8 +39,8 @@ afterEach(() => {
 
 describe('the price catalog', () => {
   it('pins the ingestion source to the declared dependency', () => {
-    expect(manifest.dependencies['@pydantic/genai-prices']).toBe('0.2.3')
-    expect(PRICE_CATALOG_SOURCE).toBe('@pydantic/genai-prices@0.2.3')
+    expect(manifest.dependencies['@pydantic/genai-prices']).toBe('0.2.5')
+    expect(PRICE_CATALOG_SOURCE).toBe('@pydantic/genai-prices@0.2.5')
   })
 
   it('loads the packaged data without a network call', async () => {

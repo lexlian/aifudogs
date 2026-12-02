@@ -21,13 +21,14 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { CORE_SCHEMA, load } from 'js-yaml'
+
 import type { ModelCapability, ModelProvider } from '@aifudogs/gateway-registry'
 import { UsageError } from '../args.ts'
 import type { Command } from '../args.ts'
 import { StartupError } from '../diagnostics.ts'
 import { printJson } from '../output.ts'
 import { loadRegistry, registryPathFor } from '../registry-config.ts'
+import { loadYaml } from '../yaml.ts'
 import type { LoadedRegistry } from '../registry-config.ts'
 import { DISCOVERY_WARNING, discoverProviderModels } from './registry-discover.ts'
 import type { DiscoveryReport } from './registry-discover.ts'
@@ -178,7 +179,7 @@ function readCatalogue(path: string | undefined): ReturnType<typeof parseCatalog
   const text = readText(resolved, `aifudogs registry generate --catalogue ${resolved}`)
   let parsed: unknown
   try {
-    parsed = load(text, { schema: CORE_SCHEMA, filename: resolved })
+    parsed = loadYaml(text, resolved)
   } catch (error) {
     throw new StartupError({
       stage: 'config',

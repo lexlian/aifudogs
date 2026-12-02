@@ -18,7 +18,7 @@ import { createPublicKey } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { CORE_SCHEMA, dump, load } from 'js-yaml'
+import { dump } from 'js-yaml'
 import { ElasticBulkSink, KafkaSink, LokiSink, NdjsonHttpSink, SplunkHecSink } from '@aifudogs/gateway-audit'
 import type { AuditSink } from '@aifudogs/gateway-audit'
 import { ControlMapError, Ed25519Signer, keyringFromVerifyKeys, parseSignedControlMap, verifyControlMap } from '@aifudogs/gateway-audit'
@@ -50,6 +50,7 @@ import { t } from '@aifudogs/gateway-i18n'
 import { StartupError } from './diagnostics.ts'
 import { isRecord } from './record.ts'
 import { DEFAULT_REGISTRY_PATH, registryPathFor } from './registry-config.ts'
+import { loadYaml } from './yaml.ts'
 
 // A relative source specifier keeps this tuple import out of the vitest barrel
 // alias (which rewrites `@aifudogs/gateway-identity` to the index). The identity
@@ -3383,7 +3384,7 @@ export function loadConfig(path = DEFAULT_CONFIG_PATH): LoadedConfig {
   if (isJsonDocument(text)) throw jsonRetired(resolved, 'a JSON document')
   let parsed: unknown
   try {
-    parsed = load(text, { schema: CORE_SCHEMA, filename: resolved })
+    parsed = loadYaml(text, resolved)
   } catch (error) {
     throw new StartupError({
       stage: 'config',

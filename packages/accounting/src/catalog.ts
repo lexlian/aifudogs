@@ -47,7 +47,7 @@ import { selectRateCard, skuId } from './rate-card.ts'
 import type { RateCard, SkuRate, SkuTier } from './rate-card.ts'
 
 /** The ingestion source. The version is part of every card version. */
-export const PRICE_CATALOG_SOURCE = '@pydantic/genai-prices@0.2.3'
+export const PRICE_CATALOG_SOURCE = '@pydantic/genai-prices@0.2.5'
 
 /** The instant an unconstrained price is treated as having applied since. */
 const EPOCH = '1970-01-01T00:00:00.000Z'

@@ -67,7 +67,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
-import { CORE_SCHEMA, load } from 'js-yaml'
+
 import { ModelRegistry, MAX_MAX_ATTEMPTS, UPSTREAM_ROUTING_STRATEGIES, cachePolicyProblem, isRegistryCurrency, modelNotesProblem, validateVirtualModels } from '@aifudogs/gateway-registry'
 import type {
   ModelCachePolicy,
@@ -88,6 +88,7 @@ import type {
 import { t } from '@aifudogs/gateway-i18n'
 import { StartupError } from './diagnostics.ts'
 import { isRecord } from './record.ts'
+import { loadYaml } from './yaml.ts'
 
 /** The registry file's default name, beside the deployment config. */
 export const DEFAULT_REGISTRY_PATH = 'registry.yaml'
@@ -927,7 +928,7 @@ export function loadRegistry(path = DEFAULT_REGISTRY_PATH, options: LoadRegistry
   const text = readFileSync(resolved, 'utf8')
   let parsed: unknown
   try {
-    parsed = load(text, { schema: CORE_SCHEMA, filename: resolved })
+    parsed = loadYaml(text, resolved)
   } catch (error) {
     throw registryError(
       resolved,

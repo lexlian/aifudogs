@@ -15,12 +15,13 @@
  * visible and to put them next to each other in the file.
  */
 
-import { CORE_SCHEMA, dump, load } from 'js-yaml'
+import { dump } from 'js-yaml'
 import type { ModelDescriptor } from '@aifudogs/gateway-registry'
 import type { LoadedRegistry } from '../registry-config.ts'
 import { StartupError } from '../diagnostics.ts'
 import { isRecord } from '../record.ts'
 import { groupByCanonicalId } from './registry-generate.ts'
+import { loadYaml } from '../yaml.ts'
 
 /** One reported group. */
 export interface GroupReport {
@@ -127,7 +128,7 @@ function rewriteError(path: string, cause: string, received: string): StartupErr
 export function rewriteGroupedModels(text: string, path: string): { readonly yaml: string; readonly reordered: boolean } {
   let parsed: unknown
   try {
-    parsed = load(text, { schema: CORE_SCHEMA, filename: path })
+    parsed = loadYaml(text, path)
   } catch (error) {
     throw rewriteError(path, 'the registry is not valid YAML', error instanceof Error ? error.message : String(error))
   }

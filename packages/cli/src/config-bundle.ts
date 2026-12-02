@@ -16,7 +16,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { CORE_SCHEMA, load } from 'js-yaml'
+
 import { BUNDLE_ERROR_STATUS, MANAGED_DEPLOYMENT_KEYS } from '@aifudogs/gateway-control'
 import { AdminApiError, createAdminClient, routeAbsent } from './admin-client.ts'
 import { CONFIG_BUNDLE_SUBS } from './args.ts'
@@ -27,6 +27,7 @@ import { renderDiagnostic } from './diagnostics.ts'
 import type { StartupDiagnostic } from './diagnostics.ts'
 import { isRecord } from './record.ts'
 import { printJson } from './output.ts'
+import { loadYaml } from './yaml.ts'
 
 /** The exact parsed command this runner consumes. */
 export type ConfigBundleCommand = Extract<Command, { readonly kind: 'configBundle' }>
@@ -270,7 +271,7 @@ export async function readManagedDocument(file: string): Promise<Record<string, 
   const text = await readFile(resolve(file), 'utf8')
   let parsed: unknown
   try {
-    parsed = load(text, { schema: CORE_SCHEMA })
+    parsed = loadYaml(text)
   } catch (error) {
     throw bundleFailure(`managed document ${file} is not valid YAML: ${error instanceof Error ? error.message : String(error)}`, {
       path: file,

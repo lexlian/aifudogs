@@ -20,7 +20,7 @@
 
 import { readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'
-import { CORE_SCHEMA, load } from 'js-yaml'
+
 import {
   DEFAULT_RULE_PACK,
   MAX_RULES,
@@ -32,6 +32,7 @@ import {
 import type { GuardrailRule, RuleSpec } from '@aifudogs/gateway-guardrail'
 import { StartupError } from './diagnostics.ts'
 import type { ResolvedGuardrailConfig } from './config.ts'
+import { loadYaml } from './yaml.ts'
 
 /** The document schema this build reads. */
 export const GUARDRAIL_RULES_SCHEMA = 'aifudogs.guardrail-rules/v1'
@@ -150,7 +151,7 @@ export function loadGuardrailRules(
 
   let document: unknown
   try {
-    document = load(text, { schema: CORE_SCHEMA })
+    document = loadYaml(text)
   } catch (error) {
     throw ruleError(
       configPath,

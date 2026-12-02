@@ -20,9 +20,10 @@ import {
   validateSnapshot,
 } from '@aifudogs/gateway-budget'
 import type { BudgetSnapshot, BudgetTargetKind, BudgetWindow } from '@aifudogs/gateway-budget'
-import { CORE_SCHEMA, load } from 'js-yaml'
+
 import { AdminApiError, createAdminClient } from './admin-client.ts'
 import { printJson } from './output.ts'
+import { loadYaml } from './yaml.ts'
 
 /** The parsed `budgets` command shape. */
 export interface BudgetsCommandShape {
@@ -148,7 +149,7 @@ interface SnapshotResult {
 
 /** Read a file and parse it as a budgets.yaml document. */
 export function parseBudgetFile(text: string): BudgetFile {
-  const raw = load(text, { schema: CORE_SCHEMA })
+  const raw = loadYaml(text)
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('budgets.yaml: expected a mapping')
   }
