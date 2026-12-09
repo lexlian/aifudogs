@@ -61,10 +61,10 @@ package graph. Do not edit it by hand.
 - fflate@0.8.3 — MIT
 - gpt-tokenizer@4.1.2 — MIT
 - hash-wasm@4.13.0 — MIT
-- ioredis@6.1.0 — MIT
+- ioredis@6.1.1 — MIT
 - jose@6.2.19 — MIT
 - js-yaml@5.5.0 — MIT
-- lucide-react@1.84.0 — ISC
+- lucide-react@1.88.0 — ISC
 - openid-client@6.9.1 — MIT
 - pdfkit@0.21.0 — MIT
 - react@19.3.1 — MIT
