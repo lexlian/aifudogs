@@ -29,8 +29,15 @@ const binary = process.env.OSV_SCANNER ?? 'osv-scanner'
  *   API, so glob 14 is not a drop-in. The advisory is a low-impact
  *   ignore-handling correctness bug, and this repository never passes
  *   user-controlled ignore patterns to glob.
+ * - GHSA-2756-j7rr-9464 (unzipper < 0.12.4): Zip Slip via a malicious
+ *   archive's sibling-prefix path. The fixed release, 0.12.4, statically
+ *   requires @aws-sdk/client-s3 for its S3-streaming helper, which esbuild
+ *   resolves at bundle time and breaks the standalone build, so the override
+ *   was reverted. unzipper is only reached in test round-trips — production
+ *   statements are rendered with workbook.xlsx.writeBuffer, which zips via
+ *   archiver, and no archive from outside the repo ever reaches this tree.
  */
-const ALLOWED: ReadonlySet<string> = new Set(['GHSA-c6wh-w8c3-cv3g'])
+const ALLOWED: ReadonlySet<string> = new Set(['GHSA-c6wh-w8c3-cv3g', 'GHSA-2756-j7rr-9464'])
 
 /** Run the scanner and capture stdout; rethrow a missing binary. */
 function run(args: readonly string[]): { code: number; stdout: string; message: string } {
