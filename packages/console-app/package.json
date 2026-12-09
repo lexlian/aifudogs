@@ -16,7 +16,7 @@
     "@aifudogs/gateway-i18n": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
