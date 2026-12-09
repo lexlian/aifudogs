@@ -29,13 +29,19 @@ overrides:
   # 2026-12-01 OSV findings in transitive dependencies. The selectors keep the
   # patched releases scoped to the parents that request the affected ranges,
   # so the old glob/minimatch consumers keep their compatible versions.
-  'cross-spawn': '7.1.0'
+  # 2026-12-09 follow-up: cross-spawn 7.1.1 and exceljs>unzipper 0.12.4 clear
+  # the advisories that appeared for the versions pinned below; unzipper 0.12.4
+  # also drops its fstream dependency, removing the fstream->glob chain. The
+  # glob advisory that remains has no compatible fixed release and is accepted
+  # in scripts/verify-osv.ts.
+  'cross-spawn': '7.1.1'
   'casbin>csv-parse': '7.0.2'
   'cacache>glob': '14.0.6'
   'glob@>=9>minimatch': '11.0.10'
   '@typescript-eslint/typescript-estree>minimatch': '11.0.10'
   'casbin>minimatch': '11.0.10'
   'exceljs>uuid': '11.1.1'
+  'exceljs>unzipper': '0.12.4'
   'zod': '4.6.6'
   # GHSA-ph3c-p786-j4rp fixes in tar 7.5.24, but the remaining advisories in
   # the same 2026-12-02 batch are fixed only in 8.0.0 and 8.0.2; 8.0.2 is the
