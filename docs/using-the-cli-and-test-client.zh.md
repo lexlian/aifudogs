@@ -1,5 +1,8 @@
 # 使用 CLI 与测试客户端
 
+如何从命令行操作 aifudogs 企业级大模型网关（LLM gateway / AI gateway）——启动
+数据面、签发虚拟密钥、配置注册表并驱动一个正在运行的网关。
+
 **范围：** 如何用 TypeScript CLI 启动网关、创建密钥，并用
 `scripts/test-client.mjs` 驱动正在运行的网关。
 

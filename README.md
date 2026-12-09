@@ -11,13 +11,14 @@
 # aifudogs — Enterprise LLM AI Gateway
 
 aifudogs is a self-hosted LLM gateway under Apache-2.0, built for the stage after
-a pilot. It puts one OpenAI-compatible endpoint in front of every model a
-company uses, and makes that endpoint answerable: who may call it, what the call
-costs, what left the building, and what happened afterwards. The request path is
-a single request-scoped Cordis fiber, so a capability arrives as a plugin with a
-declared phase and failure policy rather than as a fork. It runs as a single
-file, a container or a set of Kubernetes manifests, and the same build serves a
-laptop and a production deployment.
+a pilot. It is an LLM proxy and AI gateway for production: one OpenAI-compatible
+endpoint in front of every model a company uses, and an endpoint that is
+answerable — who may call it, what the call costs, what left the building, and
+what happened afterwards. The request path is a single request-scoped Cordis
+fiber, so a capability arrives as a plugin with a declared phase and failure
+policy rather than as a fork. It runs as a single file, a container or a set of
+Kubernetes manifests, and the same build serves a laptop and a production
+deployment.
 
 The name combines **AI** with the **fu dog**, the stone guardian lion that has
 stood in pairs at Chinese gateways for centuries. A gateway is where you keep
@@ -27,7 +28,8 @@ watch, and nothing should cross the LLM edge unseen.
 
 ## 1. Why this exists
 
-A demo needs one API key and one model. A company needs answers to questions a
+A demo needs one API key and one model. Most LLM proxies, AI proxies and AI
+gateways stop at routing; a company needs answers to the questions a routing
 proxy was never designed for:
 
 - Keys live in `.env` files, so nobody can say who holds one, or which team
@@ -48,9 +50,10 @@ gateway that only routes is not enough.
 
 aifudogs does not compete with personal proxies. A personal proxy answers "how do
 I call many models from my laptop?", a real problem that is already solved.
-aifudogs answers the question that starts after the pilot: how does a company
-call many models, attribute every token, cap every department, inspect every
-stream, and still pass an audit?
+aifudogs is an LLM proxy for companies: it answers the question that starts after
+the pilot — how does a company call many models, attribute every token, cap every
+department, inspect every stream, and still pass an audit? A gateway is a proxy
+that also governs; the table below is where a proxy stops and a gateway starts.
 
 > A gateway saves little time. It is where you decide who may spend what, on
 > which model, under which policy, and how you prove it afterwards.

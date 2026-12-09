@@ -1,5 +1,8 @@
 # API 参考 —— 数据面与控制面
 
+aifudogs 企业级大模型网关（LLM gateway / AI gateway）的 HTTP 表面：数据面与
+控制面的每一条路由、请求头与状态码。
+
 **语言：** 简体中文 · [English](api-reference.md)
 
 **状态：** 当前有效，由已发布的路由表生成（2026-11-16）。

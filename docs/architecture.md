@@ -1,5 +1,8 @@
 # Architecture
 
+> The architecture of the aifudogs enterprise LLM gateway — an LLM proxy and AI
+> gateway: the package graph, the request path, and the code that implements them.
+
 **Date:** 2026-11-11
 **Status:** the data plane, control plane and admin console are implemented.
 The console SPA has its design system, shell, cookie session, live channel and

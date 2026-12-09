@@ -1,5 +1,8 @@
 # 架构
 
+> aifudogs 企业级大模型网关（LLM gateway / AI gateway）的架构：包依赖图、请求
+> 路径，以及实现它们的代码。
+
 **语言：** 简体中文 · [English](architecture.md)
 
 **日期：** 2026-11-11

@@ -1,7 +1,8 @@
 {
   "name": "aifudogs",
   "version": "0.0.2",
-  "description": "Enterprise LLM AI gateway — OpenAI-compatible data plane, control plane and admin console",
+  "description": "Enterprise LLM AI gateway & LLM proxy — OpenAI-compatible data plane, control plane and admin console",
+  "keywords": ["llm-gateway", "ai-gateway", "llm-proxy", "ai-proxy", "openai", "gateway", "proxy", "self-hosted"],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

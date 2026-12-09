@@ -1,5 +1,8 @@
 # API Reference — data plane and control plane
 
+The HTTP surface of the aifudogs enterprise LLM gateway (LLM proxy / AI proxy):
+every data-plane and control-plane route, header and status code.
+
 **Status:** current, generated from the shipped route tables (2026-11-16).
 **Sources of truth:** `packages/http/src/transport.ts` (`ROUTES`),
 `packages/http/src/server.ts` (the admission table),

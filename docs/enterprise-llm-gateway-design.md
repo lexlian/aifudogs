@@ -1,5 +1,9 @@
 # Enterprise LLM AI Gateway — Product & Architecture Design
 
+The product and architecture design for the aifudogs enterprise LLM gateway — an
+LLM proxy and AI gateway with virtual keys, budgets, chargeback, guardrails and
+audit.
+
 > **Update (2026-11-26).** The data-plane status dashboard was removed; the
 > control-plane SPA (D16) is now the only browser console — see
 > the removal plan. The phased

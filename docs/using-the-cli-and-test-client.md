@@ -1,5 +1,8 @@
 # Using the CLI and the Test Client
 
+How to operate the aifudogs LLM gateway from the command line — start the data
+plane, issue virtual keys, configure the registry and drive a running gateway.
+
 **Scope:** how to start a gateway with the TypeScript CLI, create a key, and
 drive the running gateway with `scripts/test-client.mjs`.
 
