@@ -216,6 +216,13 @@ claims that have a code anchor.
 
 ## 4. Quick start
 
+The published package is one self-contained file (Node 26 LTS or newer):
+
+```bash
+npm install -g aifudogs
+aifudogs serve
+```
+
 This is the sequence the repository is tested against: both planes, a key that
 holds a virtual model, a call through the mock provider, then the diagnostics.
 It needs Node 26 LTS or newer and pnpm 11.13.1, the version `packageManager`

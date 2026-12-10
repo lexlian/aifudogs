@@ -186,6 +186,13 @@ L0 缓存感知会标注 Anthropic `cache_control` 与 OpenAI `prompt_cache_key`
 
 ## 4. 快速开始
 
+npm 包是单个自包含文件（需要 Node 26 LTS 或更高版本）：
+
+```bash
+npm install -g aifudogs
+aifudogs serve
+```
+
 这就是仓库测试时走的顺序：两个平面、一把持有虚拟模型的密钥、一次经由 mock
 提供商的调用，最后是诊断。需要 Node 26 LTS 或更高版本，以及 pnpm 11.13.1（`packageManager` 固定的版本）。
 

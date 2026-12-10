@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-http",
   "description": "The data plane \u2014 inbound routes, the SSE server, abort, backpressure, egress policy, and health",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

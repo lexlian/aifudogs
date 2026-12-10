@@ -323,7 +323,7 @@ export async function createGatewayServer(opts = {}) {
     const spendToday = rows.filter((r) => r.ts.slice(0, 10) === today).reduce((a, r) => a + (r.costUsd ?? 0), 0)
     const verify = await ledger.verify()
     return {
-      version: '0.0.2',
+      version: '0.1.0',
       controlPlane: { mode: 'local-file', bundleVersion: state.bundleVersion, stateStore: 'sqlite-jsonl', stateStoreOk: true, uptimeSec: Math.round((Date.now() - state.startedAt) / 1000) },
       fleet: { instances: 1, ready: !state.draining, draining: state.draining, inFlight: state.inFlight, servedBundle: state.bundleVersion },
       policy: { activeVersion: state.bundleVersion, signed: false, generation: 1, pendingDelta: 0, drift: 0 },

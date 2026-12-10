@@ -1,6 +1,6 @@
 {
   "name": "aifudogs",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "description": "Enterprise LLM AI gateway & LLM proxy — OpenAI-compatible data plane, control plane and admin console",
   "keywords": ["llm-gateway", "ai-gateway", "llm-proxy", "ai-proxy", "openai", "gateway", "proxy", "self-hosted"],
   "license": "Apache-2.0",
@@ -12,12 +12,23 @@
     "url": "https://github.com/lexlian/aifudogs/issues"
   },
   "homepage": "https://github.com/lexlian/aifudogs#readme",
-  "private": true,
   "type": "module",
   "packageManager": "pnpm@11.13.1",
   "engines": {
     "node": ">=26.0.0"
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "packages/console-app/dist",
+    "scripts/verify-audit-pack.mjs",
+    "scripts/verify-audit-chain.mjs",
+    "LICENSE",
+    "NOTICE",
+    "!**/*.map"
+  ],
   "bin": {
     "aifudogs": "packages/cli/bin/aifudogs.mjs",
     "aifudogs-verify-pack": "scripts/verify-audit-pack.mjs",
@@ -34,6 +45,7 @@
     "build:console": "pnpm --filter @aifudogs/gateway-console-app build",
     "build:native": "node-gyp rebuild --directory packages/native-sse",
     "build:standalone": "node scripts/build-standalone.ts",
+    "prepack": "node scripts/build-standalone.ts && node dist/aifudogs.mjs --version",
     "coverage": "vitest run --coverage",
     "console:e2e": "node scripts/console-e2e.ts",
     "doctor": "node packages/cli/bin/aifudogs.mjs doctor",

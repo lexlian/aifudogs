@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-tokenizer",
   "description": "Global tokenizer modes — heuristic, local (gpt-tokenizer) and the provider count client",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

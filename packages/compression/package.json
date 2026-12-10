@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-compression",
   "description": "C1 stage 1 prompt compression \u2014 deterministic, type-aware elision of the live zone",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

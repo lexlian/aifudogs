@@ -50,7 +50,8 @@ body:
       label: Version
       description: What version of aifudogs are you running?
       options:
-        - 0.0.2 (Current)
+        - 0.1.0 (Current)
+        - 0.0.2
         - 0.0.1
         - Older or not sure
       default: 0

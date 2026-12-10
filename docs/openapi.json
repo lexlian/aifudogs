@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "aifudogs admin API",
-    "version": "0.0.2",
+    "version": "0.1.0",
     "description": "The data-plane and control-plane surface. The console client is generated from this document (D24)."
   },
   "paths": {

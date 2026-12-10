@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-sse-native",
   "description": "Optional N-API acceleration for the gateway's SSE scanner \u2014 a pure-JS fallback always exists",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "src/index.js",

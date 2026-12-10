@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-provider",
   "description": "First-party provider adapters \u2014 the OpenAI-compatible and local-route shapes, and the SSE scanner",
-  "version": "0.0.2",
+  "version": "0.1.0",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

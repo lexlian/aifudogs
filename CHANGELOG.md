@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version in `package.json` is the version this file must account for; the
 `verify:repo-hygiene` gate fails when it does not.
 
+## [0.1.0] - 2026-12-10
+
+The first release shipped as an npm package and a standalone single-file
+bundle, with measured performance baselines to back the gateway's budgets.
+Earlier releases were source releases; this is the first installable artifact.
+
+### Added
+
+- `npm install -g aifudogs` installs the CLI as one self-contained ESM file
+  (Node 26 LTS or newer), with the admin console shipped beside it. The
+  `aifudogs`, `aifudogs-verify-pack` and `aifudogs-verify-chain` bins are all
+  in the package; `@aifudogs/*` stay bundled, so nothing else is installed.
+- A portable GitHub Release asset with the standalone bundle, console,
+  licence, notice and SBOM, plus SHA-256 checksums.
+- Measured performance baselines in `docs/benchmarks.md`: service resolution,
+  the SSE scanner, gateway overhead, identity and production-shaped load
+  scenarios driven by llmsim. Raw reports stay gitignored; the full reports
+  attach to the Release.
+
+### Changed
+
+- The version is aligned across the root and every workspace manifest, the
+  server version literal, the OpenAPI document, the security support table
+  and the issue-template version list. Container images remain at `0.0.2`
+  until an image for this release is published.
+- Packing rebuilds and smokes the standalone bundle through a `prepack` hook,
+  so a stale bundle cannot be published.
+
 ## [0.0.2] - 2026-12-02
 
 A maintenance release: the CI lanes are split so a push stays fast, the
