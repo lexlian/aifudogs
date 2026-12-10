@@ -64,15 +64,18 @@ jobs:
           NPM_CONFIG_LOGLEVEL: silly
         run: npm publish --provenance --access public
 
+      # npm answers publish with 202 "being processed"; the version can take
+      # several minutes to appear. Check the exact version, not just latest.
       - name: Verify the registry sees the release
         run: |
-          for i in $(seq 1 30); do
-            version=$(npm view aifudogs version 2>/dev/null || true)
-            if [ "$version" = "$(node -p "require('./data/npm-stage/package.json').version")" ]; then
+          expected=$(node -p "require('./data/npm-stage/package.json').version")
+          for i in $(seq 1 144); do
+            version=$(npm view "aifudogs@$expected" version 2>/dev/null || true)
+            if [ "$version" = "$expected" ]; then
               echo "published aifudogs@$version"
               exit 0
             fi
             sleep 5
           done
-          echo "registry does not report the published version yet"
+          echo "registry does not report aifudogs@$expected yet"
           exit 1
