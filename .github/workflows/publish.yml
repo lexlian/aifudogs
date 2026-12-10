@@ -68,7 +68,7 @@ jobs:
         run: |
           for i in $(seq 1 30); do
             version=$(npm view aifudogs version 2>/dev/null || true)
-            if [ "$version" = "$(node -p "require('./package.json').version")" ]; then
+            if [ "$version" = "$(node -p "require('./data/npm-stage/package.json').version")" ]; then
               echo "published aifudogs@$version"
               exit 0
             fi

@@ -14,6 +14,14 @@ The first release shipped as an npm package and a standalone single-file
 bundle, with measured performance baselines to back the gateway's budgets.
 Earlier releases were source releases; this is the first installable artifact.
 
+> **npm follow-up:** the first npm tarball for `0.1.0` carried the repository's
+> `link:`/`workspace:*` dependency entries, which npm cannot resolve at install
+> time (`EUNSUPPORTEDPROTOCOL`). The standalone bundle is self-contained, so the
+> published manifest now drops dependencies and devDependencies, and **`0.1.1`
+> was published as `latest` with provenance** as a metadata-only correction.
+> npm versions are immutable, so `0.1.0` remains superseded on the registry;
+> the Git tag, this Release and the portable asset remain `0.1.0`.
+
 ### Added
 
 - `npm install -g aifudogs` installs the CLI as one self-contained ESM file

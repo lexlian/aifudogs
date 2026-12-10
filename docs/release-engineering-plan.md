@@ -172,12 +172,21 @@ configurations created after 2026-09-03 default to stage-only publishing. CI the
 ```bash
 gh workflow run publish.yml --repo lexlian/aifudogs   # OIDC publish from the release commit
 # verify in a clean dir:
-npm view aifudogs version
-cd "$(mktemp -d)" && npm pack aifudogs && tar -tzf aifudogs-0.1.0.tgz | head -30
-npx aifudogs --version
-npx aifudogs doctor --strict      # live check against a booted gateway
-npx aifudogs serve &              # headless-browser walk of the console (17 screens)
+npm view aifudogs version dist.attestations
+cd "$(mktemp -d)" && npm pack aifudogs && npm install ./aifudogs-*.tgz
+./node_modules/.bin/aifudogs --version
+./node_modules/.bin/aifudogs doctor --strict   # live check against a booted gateway
 ```
+
+**Incident and resolution.** The first OIDC publish of `0.1.0` succeeded but the
+published manifest still contained `link:vendor/cordis` and `workspace:*`
+entries, so `npm install aifudogs` failed with `EUNSUPPORTEDPROTOCOL`. npm
+versions are immutable — an unpublished version can never be reused — so the
+fix ships as `0.1.1`: `stage-npm-package.mjs` now deletes `dependencies`,
+`devDependencies` and `scripts` from the staged manifest (the bundle only needs
+`node:*`), and `workflow_dispatch` accepts a `version` input for metadata-only
+patches. `0.1.1` is `latest`; the `0.1.0` Git tag, GitHub Release and portable
+asset are unchanged.
 
 ### 4.5 README
 
