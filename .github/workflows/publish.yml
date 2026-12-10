@@ -1,0 +1,68 @@
+name: publish
+
+on:
+  # Manual dispatch cuts the first release; every later GitHub Release publishes
+  # itself. The trusted publisher on npmjs.com is bound to this filename, so
+  # renaming it requires updating the npmjs.com configuration too.
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm's OIDC trusted publisher exchanges this token for a publish session.
+      # No long-lived registry credential is involved.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.13.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          registry-url: https://registry.npmjs.org
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Assert the npm CLI supports trusted publishing
+        run: |
+          node -e '
+          const [major, minor] = process.versions.npm.split(".").map(Number);
+          if (major < 11 || (major === 11 && minor < 5)) {
+            console.error(`npm >= 11.5.1 required for OIDC trusted publishing, got ${process.versions.npm}`);
+            process.exit(1);
+          }
+          console.log(`npm ${process.versions.npm} supports OIDC trusted publishing`);
+          '
+
+      - run: pnpm install --frozen-lockfile
+      - run: bun run build
+      - run: bun run build:standalone
+      - run: bun run gen:sbom
+      # One command must produce a working single-file gateway.
+      - run: node dist/aifudogs.mjs version --json
+
+      # The repo keeps the CLI-owned bin; the published tarball uses the bundle.
+      - run: node scripts/stage-npm-package.mjs
+
+      - name: Publish to npm with provenance
+        working-directory: data/npm-stage
+        run: npm publish --provenance --access public
+
+      - name: Verify the registry sees the release
+        run: |
+          for i in $(seq 1 30); do
+            version=$(npm view aifudogs version 2>/dev/null || true)
+            if [ "$version" = "$(node -p "require('./package.json').version")" ]; then
+              echo "published aifudogs@$version"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "registry does not report the published version yet"
+          exit 1

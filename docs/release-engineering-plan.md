@@ -116,8 +116,9 @@ release view` then verifies.
   `gh repo edit --add-topic ai-gateway --add-topic llm-gateway --add-topic llm-proxy --add-topic sse`.
 - Social preview image: web-UI upload only (the API cannot set it); `scripts/gen-brand-mark.ts` can
   produce the artwork.
-- Optional: `.github/workflows/release.yml` so future tag pushes auto-build, attach assets and
-  publish npm with provenance (§4.5). Out of scope for this release unless requested.
+- `.github/workflows/publish.yml` publishes npm with provenance via OIDC trusted publishing on
+  `workflow_dispatch` and on future published Releases (§4.3). In scope: requested during this
+  release after the registry refused token-based publishing.
 
 ---
 
@@ -127,10 +128,12 @@ release view` then verifies.
 
 Edits to root `package.json` only:
 
-- `"files": ["dist", "packages/console-app/dist", "scripts/verify-audit-pack.mjs", "scripts/verify-audit-chain.mjs"]`
-  — `files` entries win over `.gitignore`, so the gitignored `dist/` ships; LICENSE/NOTICE are
-  already inside `dist/`. Tarball becomes the *usable* artifact (~16 MB bundle + console,
-  compressed ~6 MB) instead of 17.4 MB of mixed src.
+- `"files"` lists `dist`, the console assets and the two verify scripts; LICENSE/NOTICE are
+  already inside `dist/`. Source maps are excluded (`"!**/*.map"`) — they were 26 MB of a
+  43 MB unpacked tarball. `scripts/stage-npm-package.mjs` assembles the publish surface from the
+  built tree: same code, but `bin.aifudogs` points at the single-file bundle and the console sits
+  at `console/`, leaving the root manifest's CLI-owned `bin` intact. Tarball: 4.0 MB compressed,
+  19.4 MB unpacked, 75 entries.
 - `"bin"` **unchanged** — all three entries stay, because the two verify scripts are shipped
   (dependency-light, Node builtins only, verified). Do **not** repoint the main bin to the `sh`
   launcher: `dist/aifudogs.mjs` has the `#!/usr/bin/env node` shebang and is cross-platform.
@@ -154,16 +157,20 @@ tar -tzf aifudogs-0.1.0.tgz  # eyeball the tree
 
 ### 4.3 Auth
 
-`npm whoami` currently fails (`ENEEDAUTH`). Either:
-
-- manual: `npm login` (operator), then `npm publish`;
-- recommended: npmjs **Trusted Publisher** OIDC + `npm publish --provenance --access public`
-  from `release.yml` (needs one-time npmjs org configuration, then future releases are CI-owned).
+`npm whoami` works, but the account has **2FA disabled**, so `npm publish` returns 403 even with
+a fresh OTP: npm requires 2FA or a bypass-enabled granular token. The chosen path is npmjs
+**Trusted Publisher** OIDC. Because npm needs a package to exist before a publisher can be bound,
+the package was bootstrapped with `npm stage publish` (placeholder `0.0.0-stage`, staged `0.0.1`
+awaiting review); no 2FA is required to stage. The one-time operator step is to add the GitHub
+publisher on `https://www.npmjs.com/package/aifudogs/access` with owner `lexlian`, repository
+`aifudogs`, workflow `publish.yml`, no environment, and **Allow `npm publish`** checked —
+configurations created after 2026-09-03 default to stage-only publishing. CI then publishes with
+`npm publish --provenance --access public` and no registry token.
 
 ### 4.4 Publish + post-publish verification
 
 ```bash
-npm publish            # manual path (after --dry-run)
+gh workflow run publish.yml --repo lexlian/aifudogs   # OIDC publish from the release commit
 # verify in a clean dir:
 npm view aifudogs version
 cd "$(mktemp -d)" && npm pack aifudogs && tar -tzf aifudogs-0.1.0.tgz | head -30
