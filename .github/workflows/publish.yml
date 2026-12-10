@@ -5,6 +5,11 @@ on:
   # itself. The trusted publisher on npmjs.com is bound to this filename, so
   # renaming it requires updating the npmjs.com configuration too.
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (defaults to package.json version)
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -50,6 +55,8 @@ jobs:
 
       # The repo keeps the CLI-owned bin; the published tarball uses the bundle.
       - run: node scripts/stage-npm-package.mjs
+        env:
+          NPM_PUBLISH_VERSION: ${{ inputs.version || '' }}
 
       - name: Publish to npm with provenance
         working-directory: data/npm-stage

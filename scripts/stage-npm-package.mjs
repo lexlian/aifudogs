@@ -26,7 +26,18 @@ mkdirSync(stage, { recursive: true })
 
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 manifest.bin.aifudogs = './dist/aifudogs.mjs'
-delete manifest.scripts.prepack
+// A patch publish can override the repository version without renaming the
+// release tag (used for a metadata-only correction to an already published
+// version, which npm does not allow to be overwritten).
+if (process.env.NPM_PUBLISH_VERSION !== undefined && process.env.NPM_PUBLISH_VERSION !== '') {
+  manifest.version = process.env.NPM_PUBLISH_VERSION
+}
+// The single-file bundle has no installable dependencies — only node:* is
+// external. Leaving the workspace/link: entries in the published manifest
+// makes `npm install` fail with EUNSUPPORTEDPROTOCOL.
+delete manifest.dependencies
+delete manifest.devDependencies
+delete manifest.scripts
 manifest.files = [
   'dist',
   'console',
