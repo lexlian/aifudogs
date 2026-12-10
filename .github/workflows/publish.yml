@@ -53,6 +53,8 @@ jobs:
 
       - name: Publish to npm with provenance
         working-directory: data/npm-stage
+        env:
+          NPM_CONFIG_LOGLEVEL: silly
         run: npm publish --provenance --access public
 
       - name: Verify the registry sees the release
