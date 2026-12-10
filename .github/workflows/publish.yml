@@ -30,15 +30,16 @@ jobs:
           bun-version-file: .bun-version
 
       - name: Assert the npm CLI supports trusted publishing
+        # Node 26 no longer exposes process.versions.npm, so ask the CLI itself.
         run: |
-          node -e '
-          const [major, minor] = process.versions.npm.split(".").map(Number);
-          if (major < 11 || (major === 11 && minor < 5)) {
-            console.error(`npm >= 11.5.1 required for OIDC trusted publishing, got ${process.versions.npm}`);
-            process.exit(1);
-          }
-          console.log(`npm ${process.versions.npm} supports OIDC trusted publishing`);
-          '
+          version=$(npm --version)
+          major=${version%%.*}
+          minor=${version#*.}; minor=${minor%%.*}
+          if [ "$major" -lt 11 ] || { [ "$major" -eq 11 ] && [ "$minor" -lt 5 ]; }; then
+            echo "npm >= 11.5.1 required for OIDC trusted publishing, got $version" >&2
+            exit 1
+          fi
+          echo "npm $version supports OIDC trusted publishing"
 
       - run: pnpm install --frozen-lockfile
       - run: bun run build
