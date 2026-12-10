@@ -193,7 +193,8 @@ export interface ControlPlaneConfig {
    * The built console directory to serve at `/console`.
    *
    * Defaults to `AIFUDOGS_CONSOLE_DIR`, then to `console-app/dist` produced by
-   * `pnpm run build:console`. When no build is present `/console` answers
+   * `pnpm run build:console`, then to `console/` beside the bundled CLI in the
+   * npm package. When no build is present `/console` answers
    * `503 console_not_built` naming the command.
    */
   readonly console?: string
@@ -348,6 +349,17 @@ export interface ControlConnectionOverrides {
 export function configuredOrgOf(config: CliConfig): string | undefined {
   const org = config.accessPolicy?.org
   return typeof org === 'string' && org.length > 0 ? org : undefined
+}
+
+/**
+ * Pick the first candidate that actually holds a built SPA.
+ *
+ * An explicit configuration or environment value keeps its place even when
+ * the build is absent, so the 503 still names the missing build instead of
+ * silently switching to a different one.
+ */
+export function firstBuiltConsole(candidates: readonly string[]): string | undefined {
+  return candidates.find(candidate => existsSync(join(resolve(candidate), 'index.html')))
 }
 
 /**
@@ -1900,11 +1912,17 @@ export async function startControlPlane(options: StartControlPlaneOptions): Prom
   // and the SPA share an origin, so the IdP round trip lands back on a page that
   // can use the session it was just given. The default is this package's
   // neighbour, `console-app/dist`, produced by `pnpm run build:console`; a
-  // deployment can override it. The warning is only for a build that is
-  // genuinely absent.
-  const consoleDirectory = control.console
-    ?? process.env.AIFUDOGS_CONSOLE_DIR
-    ?? fileURLToPath(new URL('../../console-app/dist/', import.meta.url))
+  // deployment can override it. A source checkout finds `console-app/dist`;
+  // the npm tarball finds the built SPA at `<pkg>/console`. The warning is
+  // only for a build that is genuinely absent.
+  const configuredConsole = control.console ?? process.env.AIFUDOGS_CONSOLE_DIR
+  // Source checkout / workspace build, then the npm package layout: from
+  // <pkg>/dist/aifudogs.mjs the built SPA sits at <pkg>/console.
+  const sourceConsole = fileURLToPath(new URL('../../console-app/dist/', import.meta.url))
+  const packagedConsole = fileURLToPath(new URL('../console/', import.meta.url))
+  const consoleDirectory = configuredConsole
+    ?? firstBuiltConsole([sourceConsole, packagedConsole])
+    ?? sourceConsole
   const consoleServed = existsSync(join(resolve(consoleDirectory), 'index.html'))
 
   const serverFiber = ctx.plugin(defineControlPlaneServer({

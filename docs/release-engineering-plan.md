@@ -185,8 +185,13 @@ versions are immutable — an unpublished version can never be reused — so the
 fix ships as `0.1.1`: `stage-npm-package.mjs` now deletes `dependencies`,
 `devDependencies` and `scripts` from the staged manifest (the bundle only needs
 `node:*`), and `workflow_dispatch` accepts a `version` input for metadata-only
-patches. `0.1.1` is `latest`; the `0.1.0` Git tag, GitHub Release and portable
-asset are unchanged.
+patches. A second npm-only patch, `0.1.2`, fixes a packaging bug the fresh-dir
+walk found: the CLI only looked for `console-app/dist` next to the bundle while
+the tarball ships `console/`, so `/console` answered `503`. The composition root
+now checks both locations and `0.1.2` is `latest`; the `0.1.0` Git tag, GitHub
+Release and portable asset are unchanged. Publish verification compares the
+exact staged version (npm accepts a publish with `202` before the version is
+served) and waits for propagation rather than trusting `latest` immediately.
 
 ### 4.5 README
 

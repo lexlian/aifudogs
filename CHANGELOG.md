@@ -19,8 +19,11 @@ Earlier releases were source releases; this is the first installable artifact.
 > time (`EUNSUPPORTEDPROTOCOL`). The standalone bundle is self-contained, so the
 > published manifest now drops dependencies and devDependencies, and **`0.1.1`
 > was published as `latest` with provenance** as a metadata-only correction.
-> npm versions are immutable, so `0.1.0` remains superseded on the registry;
-> the Git tag, this Release and the portable asset remain `0.1.0`.
+> A second npm-only patch, **`0.1.2`**, fixes console discovery in the installed
+> package: the CLI now finds the SPA shipped at `<pkg>/console`, so
+> `aifudogs serve` serves `/console` without setting `AIFUDOGS_CONSOLE_DIR`.
+> npm versions are immutable, so earlier npm versions remain superseded on the
+> registry; the Git tag, this Release and the portable asset remain `0.1.0`.
 
 ### Added
 
