@@ -19,6 +19,16 @@ still the defaults:
 - `systemd/aifudogs-reconcile.{service,timer}` — the same job for a host
   install, with `OnFailure` as the alert hook.
 
+The manifests reference `aifudogs/gateway:0.0.2`. **No image is published to
+any registry**, so build and push it to your own registry first, then point
+the manifests at it:
+
+```bash
+docker build -t aifudogs/gateway:0.0.2 .
+docker tag aifudogs/gateway:0.0.2 <your-registry>/aifudogs/gateway:0.0.2
+docker push <your-registry>/aifudogs/gateway:0.0.2
+```
+
 The gateway also emits `X-Accel-Buffering: no` on every streaming response, so
 a correctly configured intermediary disables buffering even if the route-level
 setting is missed.

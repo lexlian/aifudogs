@@ -60,8 +60,9 @@ Earlier releases were source releases; this is the first installable artifact.
 
 - The version is aligned across the root and every workspace manifest, the
   server version literal, the OpenAPI document, the security support table
-  and the issue-template version list. Container images remain at `0.0.2`
-  until an image for this release is published.
+  and the issue-template version list. No container image is published to a
+  registry: the `Dockerfile` builds one locally, and the docs say so instead
+  of advertising a pull-able tag.
 - Packing rebuilds and smokes the standalone bundle through a `prepack` hook,
   so a stale bundle cannot be published.
 

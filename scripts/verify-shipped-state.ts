@@ -112,6 +112,35 @@ const manifest: Claim[] = [
       },
     ],
   },
+  {
+    id: 'no-unpublished-container-image-advertised',
+    anchors: [
+      {
+        // The Dockerfile builds an image locally; nothing pushes one to a
+        // registry. The docs must therefore not advertise a pull-able tag.
+        file: 'docs/architecture.md',
+        needle: '**No image is\npublished to a registry**',
+        kind: 'doc',
+      },
+      {
+        file: 'docs/architecture.zh.md',
+        needle: '**没有任何镜像被发布到镜像仓库**',
+        kind: 'doc',
+      },
+    ],
+    stale: [
+      {
+        file: 'docs/architecture.md',
+        needle: '| Container | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
+        note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+      {
+        file: 'docs/architecture.zh.md',
+        needle: '| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
+        note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+    ],
+  },
 ]
 
 const cache = new Map<string, string | null>()

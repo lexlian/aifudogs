@@ -524,6 +524,9 @@ docker build -t aifudogs/gateway:0.0.2 .
 docker run --rm -p 8080:8080 -e AIFUDOGS_ADMIN_KEY=change-me aifudogs/gateway:0.0.2
 ```
 
+没有任何镜像被发布到镜像仓库——这个标签是由上面第一条命令在本地构建的，
+所以 `docker pull aifudogs/gateway:0.0.2` 会失败。
+
 要用真实的配置和身份，请挂载它们，并在 `serve` 之后传入配置：
 
 ```bash

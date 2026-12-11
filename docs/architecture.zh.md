@@ -685,11 +685,13 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 |---|---|
 | 源码 | `pnpm run build && ./packages/cli/bin/aifudogs.mjs serve` |
 | 单文件 | `pnpm run build:standalone && ./dist/aifudogs serve` |
-| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
+| 容器 | `docker build -t aifudogs/gateway:0.0.2 .`，然后 `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
 | 原型数据面 | `pnpm run smoke`（15 项检查，进程内；无 CLI） |
 
 容器镜像只包含单文件打包产物；运行期镜像没有
-工具链（管理 SPA 属于控制面的构建）。边缘参考配置在 `deploy/`。分步的启动、身份、上游
+工具链（管理 SPA 属于控制面的构建）。**没有任何镜像被发布到镜像仓库**：
+上面的标签是用本仓库的 `Dockerfile` 在本地构建的，所以 `docker pull` 会失败。
+边缘参考配置在 `deploy/`。分步的启动、身份、上游
 和测试客户端指南是 [`using-the-cli-and-test-client.md`](using-the-cli-and-test-client.md)；
 两个平面的逐端点接口是 [`api-reference.md`](api-reference.md)。
 

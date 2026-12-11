@@ -538,6 +538,9 @@ docker build -t aifudogs/gateway:0.0.2 .
 docker run --rm -p 8080:8080 -p 9080:9080 aifudogs/gateway:0.0.2
 ```
 
+No image is published to a registry — the tag is built locally by the first
+command, so `docker pull aifudogs/gateway:0.0.2` fails.
+
 The entrypoint fills both listen addresses with the container's concrete IP —
 the webserver refuses wildcard binds — generates a demo identity on first boot
 and prints its key once. The key is also written to `/app/data/demo-key`. Use it

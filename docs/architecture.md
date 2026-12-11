@@ -701,11 +701,13 @@ Deployment paths:
 |---|---|
 | Source | `pnpm run build && ./packages/cli/bin/aifudogs.mjs serve` |
 | Single file | `pnpm run build:standalone && ./dist/aifudogs serve` |
-| Container | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
+| Container | `docker build -t aifudogs/gateway:0.0.2 .` then `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
 | Prototype data plane | `pnpm run smoke` (15 checks, in-process; no CLI) |
 
 The container image ships only the standalone bundle; the runtime image has no
-toolchain (the admin SPA belongs to the control-plane build). The edge reference is in `deploy/`. The step-by-step startup, identity, upstream,
+toolchain (the admin SPA belongs to the control-plane build). **No image is
+published to a registry**: the tag above is built locally from this
+repository's `Dockerfile`, so a `docker pull` of it fails. The edge reference is in `deploy/`. The step-by-step startup, identity, upstream,
 and test-client guide is [`using-the-cli-and-test-client.md`](using-the-cli-and-test-client.md);
 the endpoint-by-endpoint surface of both planes is [`api-reference.md`](api-reference.md).
 
