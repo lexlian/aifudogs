@@ -8,6 +8,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 The version in `package.json` is the version this file must account for; the
 `verify:repo-hygiene` gate fails when it does not.
 
+## [0.1.3] - 2026-12-11
+
+The first release whose **published package boots the documented one-liner**.
+`0.1.0`'s npm tarball carried code and no deployment, so `npm install -g
+aifudogs && aifudogs serve` refused for want of an identity; this patch ships
+the deployment beside the bundle and adds a gate that boots the extracted
+artifact, so a packaging regression fails the build instead of the user.
+
+> **npm follow-up:** `0.1.0` published code without its deployment — no
+> `config/gateway.config.yaml`, no `config/registry.yaml` — so the one-liner
+> refused (`no credential family`). `0.1.1` and `0.1.2` were metadata/console
+> patches on the same broken tree; **`0.1.3` is the first npm patch whose
+> package carries the deployment.** npm versions are immutable, so the earlier
+> npm versions remain superseded on the registry.
+
+### Fixed
+
+- The npm one-liner (`npm install -g aifudogs && aifudogs serve`) now boots a
+  gateway. The published package carries the canonical `config/gateway.config.yaml`
+  and `config/registry.yaml`, and the CLI resolves the deployment relative to
+  the installed bundle when the working directory has none — the same trick it
+  already used to find the console. A packaged-config fallback
+  (`resolveDefaultConfigPath` / `packagedConfigCandidates`) is unit-tested;
+  an explicit `--config` never falls back.
+- The portable GitHub Release asset ships the deployment in the same package
+  layout (`scripts/staged-config.mjs` is the one home for the seed files).
+  The first `0.1.0` asset carried no `config/` at all.
+- A `verify:release-asset` gate now compiles a fresh bundle, stages the
+  artifact, unpacks it and boots the extracted bundle; the staged npm tree is
+  checked for the `config/` files the one-liner needs.
+- `verify:shipped-state` gained the `npm-one-liner-boots` claim (anchored to
+  the CLI fallback, the shared seed list and both README promises) and the
+  `no-unpublished-container-image-advertised` claim — the docs no longer
+  advertise a container image no registry serves.
+- The console's toast timer leaked on unmount (`window is not defined` after
+  navigation); timers are now cleared and the regression is covered by a spec.
+- `SECURITY.md` no longer claims "container images still carry this tag" —
+  none is published anywhere — and states the npm package and release asset
+  are the published artifacts.
+
+### Changed
+
+- Measured performance baselines re-recorded for this tree in
+  `docs/benchmarks.md` (2026-12-11); the request path is byte-identical to
+  `0.1.0`, and all budgets still pass.
+- Supported-versions table and the issue template name `0.1.3` as current.
+
 ## [0.1.0] - 2026-12-10
 
 The first release shipped as an npm package and a standalone single-file

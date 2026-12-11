@@ -87,14 +87,20 @@ the report** so the maintainer can reproduce it.
 
 ## Supported versions
 
-Security fixes land on the `0.0.x` line. The project is pre-1.0: there is no
+Security fixes land on the newest release. The project is pre-1.0: there is no
 long-term-support branch, and there are no backports to older minors.
 
 | Version | Supported | Notes |
 |---|---|---|
-| `0.1.0` | ✅ | Current release. |
-| `0.0.2` | ✅ | Previous release. |
+| `0.1.3` | ✅ | Current release. |
+| `0.1.0` | ✅ | Previous release. |
+| `0.0.2` | ✅ | Earlier release. |
 | `0.0.x` | ✅ | Earlier patch line. |
+
+**No image is published to a registry.** The `Dockerfile` in this repository
+builds one locally, so `docker pull aifudogs/gateway:<version>` fails. The npm
+package and the portable release asset are the published artifacts — report a
+vulnerability against the version you installed from one of those.
 
 Every first-party source file carries `// SPDX-License-Identifier: Apache-2.0`
 and the release ships a CycloneDX SBOM (`sbom.cdx.json`) plus a generated

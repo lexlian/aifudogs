@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-distribution",
   "description": "The data-plane client for signed policy-bundle distribution",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

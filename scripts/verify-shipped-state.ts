@@ -131,9 +131,10 @@ const manifest: Claim[] = [
         // The supported-versions table had the same claim in another file:
         // "container images still carry this tag". No registry serves one —
         // Docker Hub's namespace search returns 0 repositories and an
-        // anonymous GHCR pull is refused.
+        // anonymous GHCR pull is refused. SECURITY.md now says so in prose,
+        // which survives a version bump.
         file: 'SECURITY.md',
-        needle: '| `0.0.2` | ✅ | Previous release. |',
+        needle: '**No image is published to a registry.**',
         kind: 'doc',
       },
     ],
