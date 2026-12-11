@@ -127,6 +127,15 @@ const manifest: Claim[] = [
         needle: '**没有任何镜像被发布到镜像仓库**',
         kind: 'doc',
       },
+      {
+        // The supported-versions table had the same claim in another file:
+        // "container images still carry this tag". No registry serves one —
+        // Docker Hub's namespace search returns 0 repositories and an
+        // anonymous GHCR pull is refused.
+        file: 'SECURITY.md',
+        needle: '| `0.0.2` | ✅ | Previous release. |',
+        kind: 'doc',
+      },
     ],
     stale: [
       {
@@ -138,6 +147,11 @@ const manifest: Claim[] = [
         file: 'docs/architecture.zh.md',
         needle: '| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
         note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+      {
+        file: 'SECURITY.md',
+        needle: 'container images still carry this tag',
+        note: 'the supported-versions table advertised container images that no registry serves',
       },
     ],
   },

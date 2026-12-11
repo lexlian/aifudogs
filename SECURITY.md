@@ -93,7 +93,7 @@ long-term-support branch, and there are no backports to older minors.
 | Version | Supported | Notes |
 |---|---|---|
 | `0.1.0` | ✅ | Current release. |
-| `0.0.2` | ✅ | Previous release; container images still carry this tag. |
+| `0.0.2` | ✅ | Previous release. |
 | `0.0.x` | ✅ | Earlier patch line. |
 
 Every first-party source file carries `// SPDX-License-Identifier: Apache-2.0`
