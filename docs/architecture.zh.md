@@ -589,6 +589,15 @@ gateway-config 六键设计中的严格六键文档：
 定义一次，就在 registry 中，别处不再定义。这与 LiteLLM 记为
 「为模型选择一个事实来源」的规则相同。
 
+这两个文件必须一起走，而且要跟着**包**一起走：npm tarball 与便携资产
+都会携带 `config/gateway.config.yaml` 以及它指向的 `config/registry.yaml`，
+位置在 bundle 上一层，因此 bundle 相对自身解析它们
+（`new URL('../config/gateway.config.yaml', import.meta.url)`）——和解析
+`../package.json`、`../console/` 是同一手法。没有 `--config` 的命令先读工作
+目录下的 `config/`，再读包自带的部署；显式 `--config` 永远按字面读取。正是
+这一点让 `npm install -g aifudogs && aifudogs serve` 能启动，而不是因为缺少
+身份直接拒绝。
+
 ```yaml
 # config/gateway.config.yaml — target six-key shape
 bootstrap:
@@ -719,8 +728,9 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 15. NOTICE 新鲜度检查；
 16. header 审计、文档门禁和品牌标记检查；
 17. SBOM 门禁（CycloneDX，完整组件闭包）；
-18. 发布资产门禁：便携 tarball 被暂存、解包，解包后的
-    bundle 回答 `--version`；
+18. 发布资产门禁：便携 tarball 与 npm 发布树都被暂存、解包并检查——解包后的
+    bundle 回答 `--version`，两棵树都携带部署（`config/gateway.config.yaml`
+    以及它指向的 `config/registry.yaml`）；
 19. 插件 SDK 类型表面快照；
 20. CLI `--json` schema 门禁；
 21. Bun 环境、作用域键和已发布状态门禁；
@@ -732,8 +742,8 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 身份与审计背后的 RFC，以及各汇背后的 vendor API；
 索引在 [`docs/specs/README.md`](specs/README.md) 中。
 
-截至 2026-12-11，`bun run test` 在 607 个 spec 文件上运行 7,237 个用例
-（7,051 通过 / 186 跳过），没有本地模型服务器
+截至 2026-12-11，`bun run test` 在 608 个 spec 文件上运行 7,251 个用例
+（7,065 通过 / 186 跳过），没有本地模型服务器
 （旧的 8,178 / 553、带 oMLX 的 354 / 360 和 4,904 / 442 计数已过时）；
 `AIFUDOGS_REQUIRE_NATIVE=1` 让原生绑定测试失败而不是回退。
 推送/PR 的 CI 只运行 carriers 与 unit 通道；集成通道、完整套件以及

@@ -25,6 +25,16 @@ Earlier releases were source releases; this is the first installable artifact.
 > npm versions are immutable, so earlier npm versions remain superseded on the
 > registry; the Git tag, this Release and the portable asset remain `0.1.0`.
 
+> **npm follow-up (the deployment):** the published tarball carried code and no
+> **deployment** — no `config/gateway.config.yaml`, no `config/registry.yaml` —
+> so the one-liner the README promises, `npm install -g aifudogs && aifudogs
+> serve`, refused for want of an identity (`no credential family`) instead of
+> booting. A refusal, not a crash, which is why it shipped unnoticed. The
+> package now carries the deployment beside the bundle, and the CLI resolves it
+> relative to the installed bundle when the working directory has none, so the
+> one-liner starts a gateway whose model list comes from the packaged
+> registry. The next npm patch carries it.
+
 > **Asset follow-up:** the first portable asset uploaded with this Release was
 > flattened to the tarball root, so the bundle resolved its own manifest
 > *outside* the tarball and every command in it — `--version` included —
@@ -68,6 +78,17 @@ Earlier releases were source releases; this is the first installable artifact.
 
 ### Fixed
 
+- The published npm package and the portable release asset now ship the
+  **deployment** beside the bundle (`config/gateway.config.yaml` and the
+  `config/registry.yaml` it points at), and the CLI resolves it relative to the
+  installed bundle when the working directory has no configuration of its own.
+  Before this, `npm install -g aifudogs && aifudogs serve` refused for want of
+  an identity — the tarball carried code and nothing to run it with. The
+  working directory still wins over the package, and a `--config` path is
+  still read exactly as named. The `verify:release-asset` gate now requires the
+  pair in both trees, the boot suite boots the unpacked asset from an **empty**
+  working directory with no `--config`, and a `verify:shipped-state` claim
+  holds the promise the README makes.
 - The console toast's auto-dismiss timer is now cleared when the toast
   provider unmounts. The timer used to outlive the tree and fire against a
   torn-down environment, which surfaced as an unhandled

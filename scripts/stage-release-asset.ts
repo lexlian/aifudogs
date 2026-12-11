@@ -22,9 +22,15 @@
  *   dist/aifudogs         # the launcher
  *   dist/sbom.cdx.json    # the SBOM, when the build produced one
  *   console/…             # the built SPA, one level below the manifest
+ *   config/…              # the deployment: gateway.config.yaml + registry.yaml
  *   scripts/…             # the audit-chain verifiers
  *   LICENSE, NOTICE, README.md, README.zh.md
  * ```
+ *
+ * The `config/` directory is the deployment the asset boots with: the bundle
+ * finds it relative to itself, exactly as it finds `../package.json` and
+ * `../console/`. Without it the unpacked asset has code and no deployment, and
+ * `aifudogs serve` refuses for want of an identity.
  *
  * and the tarball wraps that root in exactly **one** top-level directory, so an
  * unpack never scatters files over the directory it is unpacked into.
@@ -44,6 +50,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SEED_CONFIG_FILES } from './staged-config.mjs'
 
 /** The repository root — the directory that holds the root `package.json`. */
 export const repoRoot = resolve(fileURLToPath(import.meta.url), '../..')
@@ -104,6 +111,7 @@ export function assetManifest(root: string, version: string): Record<string, unk
   manifest.files = [
     'dist',
     'console',
+    'config',
     'scripts/verify-audit-pack.mjs',
     'scripts/verify-audit-chain.mjs',
     'LICENSE',
@@ -194,6 +202,14 @@ export function stageReleaseAsset(options: ReleaseAssetOptions): ReleaseAsset {
   mkdirSync(join(treeDir, 'scripts'), { recursive: true })
   for (const file of SCRIPT_FILES) {
     cpSync(join(root, 'scripts', file), join(treeDir, 'scripts', file))
+  }
+
+  // The deployment the asset boots with. `modelRegistry.seed` names
+  // `registry.yaml`, and the registry path is resolved *beside* the config,
+  // so the two files have to travel together.
+  mkdirSync(join(treeDir, 'config'), { recursive: true })
+  for (const file of SEED_CONFIG_FILES) {
+    cpSync(join(root, 'config', file), join(treeDir, 'config', file))
   }
 
   for (const file of ROOT_FILES) {

@@ -223,10 +223,28 @@ npm install -g aifudogs
 aifudogs serve
 ```
 
-This is the sequence the repository is tested against: both planes, a key that
-holds a virtual model, a call through the mock provider, then the diagnostics.
-It needs Node 26 LTS or newer and pnpm 11.13.1, the version `packageManager`
-pins.
+That one-liner works because the published package carries its own
+**deployment**: `config/gateway.config.yaml` and the `config/registry.yaml` it
+points at travel with the tarball, and the CLI finds them relative to the
+installed bundle — the same way it finds `../console/`. The working directory
+wins when it has a `config/gateway.config.yaml` of its own, and an explicit
+`--config` is always read exactly as named.
+
+The packaged deployment is the production-shaped one, so know what it does:
+
+- the data plane listens on `127.0.0.1:8080`, the control plane on
+  `127.0.0.1:9080`;
+- `dataDir` is `./data`, resolved against the **current working directory** —
+  a one-liner run from `$HOME` writes `$HOME/data`;
+- the credential family is the loopback development key `sk-gw-dev-local`, and
+  a loopback-only family is refused on a public listener;
+- `deployEnv` is `prod`, so a key issued through the console or the CLI is a
+  staged draft until an operator activates the version.
+
+From a clone, the sequence the repository is tested against is both planes, a
+key that holds a virtual model, a call through the mock provider, then the
+diagnostics. It needs Node 26 LTS or newer and pnpm 11.13.1, the version
+`packageManager` pins.
 
 ```bash
 # 1. install and build once — the bin shim loads lib/main.js
@@ -357,7 +375,7 @@ committed file.
 ```bash
 pnpm install
 bun run build               # tsc -b — emits lib/ for every package, then the console bundle
-bun run test                # vitest: unit + carriers + integration, 7,237 cases in 607 spec files (2026-12-11)
+bun run test                # vitest: unit + carriers + integration, 7,251 cases in 608 spec files (2026-12-11)
 bun run test:unit           # carriers + unit only; the <10 s developer loop
 bun run lint                # oxlint
 bun run verify:all          # 38 gates: boundary, deps, layout, licences, vendor ×2,

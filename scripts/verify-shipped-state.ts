@@ -84,7 +84,7 @@ const manifest: Claim[] = [
       {
         file: 'docs/architecture.md',
         needle:
-          'As of 2026-12-11, `bun run test` runs 7,237 cases across 607 spec files',
+          'As of 2026-12-11, `bun run test` runs 7,251 cases across 608 spec files',
         kind: 'doc',
       },
     ],
@@ -138,6 +138,42 @@ const manifest: Claim[] = [
         file: 'docs/architecture.zh.md',
         needle: '| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
         note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+    ],
+  },
+  {
+    id: 'npm-one-liner-boots',
+    anchors: [
+      {
+        // The CLI finds the deployment the package carries, relative to the
+        // installed bundle — the same trick `../console/` uses.
+        file: 'packages/cli/src/config.ts',
+        needle: 'export function packagedConfigCandidates()',
+        kind: 'code',
+      },
+      {
+        // The tarball carries it: the seed list is one home, shared by the npm
+        // tree and the release asset.
+        file: 'scripts/staged-config.mjs',
+        needle: "export const SEED_CONFIG_FILES = ['gateway.config.yaml', 'registry.yaml']",
+        kind: 'code',
+      },
+      {
+        file: 'scripts/stage-npm-package.mjs',
+        needle: "import { SEED_CONFIG_FILES } from './staged-config.mjs'",
+        kind: 'code',
+      },
+      {
+        // The README promises the one-liner; the promise is only true when
+        // the deployment travels with the package.
+        file: 'README.md',
+        needle: 'That one-liner works because the published package carries its own',
+        kind: 'doc',
+      },
+      {
+        file: 'README.zh.md',
+        needle: '这一行能跑起来，是因为发布出去的包**自带部署**',
+        kind: 'doc',
       },
     ],
   },

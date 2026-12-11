@@ -15,11 +15,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  checkNpmStage,
   checkStagedTree,
   checkTarballEntries,
   mapFiles,
   parseSums,
 } from './verify-release-asset.ts'
+import { SEED_CONFIG_FILES } from './staged-config.mjs'
 
 const workspaces: string[] = []
 
@@ -47,10 +49,14 @@ function goodTree(version = '0.1.0'): string {
     name: 'aifudogs',
     version,
     bin: { aifudogs: './dist/aifudogs.mjs' },
+    files: ['dist', 'console', 'config'],
   }))
   write(join(tree, 'dist', 'aifudogs.mjs'))
   write(join(tree, 'console', 'index.html'))
   write(join(tree, 'dist', 'sbom.cdx.json'))
+  // The deployment travels with the package: the published one-liner has
+  // code and nothing to run it with otherwise.
+  for (const file of SEED_CONFIG_FILES) write(join(tree, 'config', file))
   write(join(tree, 'LICENSE'))
   write(join(tree, 'NOTICE'))
   write(join(tree, 'README.md'))
@@ -101,6 +107,31 @@ describe('the staged-tree check', () => {
     expect(problems.join('\n')).toContain('no console/index.html')
   })
 
+  it('refuses a tree that carries no deployment', () => {
+    // The published one-liner's failure: the tarball had code and no
+    // `config/`, so `aifudogs serve` refused for want of an identity.
+    const tree = goodTree()
+    rmSync(join(tree, 'config'), { recursive: true, force: true })
+    const problems = checkStagedTree({ treeDir: tree, version: '0.1.0', expectSbom: true })
+    for (const file of SEED_CONFIG_FILES) {
+      expect(problems.join('\n')).toContain(`no config/${file}`)
+    }
+  })
+
+  it('refuses a tree whose manifest would drop the deployment', () => {
+    // A tree that carries `config/` but whose manifest does not list it is a
+    // tree npm drops on publish.
+    const tree = goodTree()
+    write(join(tree, 'package.json'), JSON.stringify({
+      name: 'aifudogs',
+      version: '0.1.0',
+      bin: { aifudogs: './dist/aifudogs.mjs' },
+      files: ['dist', 'console'],
+    }))
+    const problems = checkStagedTree({ treeDir: tree, version: '0.1.0', expectSbom: true })
+    expect(problems.join('\n')).toContain('files list does not name config')
+  })
+
   it('refuses a tree that dropped the SBOM the build produced', () => {
     const tree = goodTree()
     rmSync(join(tree, 'dist', 'sbom.cdx.json'), { force: true })
@@ -135,8 +166,23 @@ describe('the tarball check', () => {
       `${name}/package.json`,
       `${name}/dist/aifudogs.mjs`,
       `${name}/console/index.html`,
+      ...SEED_CONFIG_FILES.map(file => `${name}/config/${file}`),
     ]
     expect(checkTarballEntries(entries, name)).toEqual([])
+  })
+
+  it('refuses a tarball that carries no deployment', () => {
+    // The published one-liner's failure: code, console, no `config/`.
+    const entries = [
+      `${name}/`,
+      `${name}/package.json`,
+      `${name}/dist/aifudogs.mjs`,
+      `${name}/console/index.html`,
+    ]
+    const problems = checkTarballEntries(entries, name)
+    for (const file of SEED_CONFIG_FILES) {
+      expect(problems.join('\n')).toContain(`${name}/config/${file}`)
+    }
   })
 
   it('refuses a tarball that scatters its files', () => {
@@ -149,6 +195,50 @@ describe('the tarball check', () => {
     const entries = [`${name}/aifudogs.mjs`, `${name}/console/index.html`]
     const problems = checkTarballEntries(entries, name)
     expect(problems.join('\n')).toContain('flattens the bundle')
+  })
+})
+
+describe('the npm publish tree check', () => {
+  /** A staged npm tree that satisfies the published contract. */
+  function goodNpmTree(version = '0.1.0'): string {
+    const tree = workspace()
+    write(join(tree, 'package.json'), JSON.stringify({
+      name: 'aifudogs',
+      version,
+      bin: { aifudogs: './dist/aifudogs.mjs' },
+      files: ['dist', 'console', 'config'],
+    }))
+    write(join(tree, 'dist', 'aifudogs.mjs'))
+    for (const file of SEED_CONFIG_FILES) write(join(tree, 'config', file))
+    return tree
+  }
+
+  it('accepts a tree that carries the deployment', () => {
+    expect(checkNpmStage(goodNpmTree(), '0.1.0')).toEqual([])
+  })
+
+  it('refuses a tree that carries no deployment', () => {
+    const tree = goodNpmTree()
+    rmSync(join(tree, 'config'), { recursive: true, force: true })
+    const problems = checkNpmStage(tree, '0.1.0')
+    for (const file of SEED_CONFIG_FILES) {
+      expect(problems.join('\n')).toContain(`no config/${file}`)
+    }
+  })
+
+  it('refuses a tree whose manifest would drop the deployment', () => {
+    const tree = goodNpmTree()
+    write(join(tree, 'package.json'), JSON.stringify({
+      name: 'aifudogs',
+      version: '0.1.0',
+      bin: { aifudogs: './dist/aifudogs.mjs' },
+      files: ['dist', 'console'],
+    }))
+    expect(checkNpmStage(tree, '0.1.0').join('\n')).toContain('files list does not name config')
+  })
+
+  it('refuses a tree whose version disagrees with the repository', () => {
+    expect(checkNpmStage(goodNpmTree('0.1.1'), '0.1.0').join('\n')).toContain('the repository says 0.1.0')
   })
 })
 

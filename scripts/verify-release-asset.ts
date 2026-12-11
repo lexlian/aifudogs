@@ -19,7 +19,11 @@
  *    scatters files over the directory it is unpacked into;
  * 4. the checksum file matches the tarball;
  * 5. the **extracted** bundle answers `--version` with the repository's
- *    version — the probe the broken asset could not pass.
+ *    version — the probe the broken asset could not pass;
+ * 6. the tree carries its **deployment** (`config/gateway.config.yaml` and
+ *    the `config/registry.yaml` it points at), and the npm publish tree
+ *    carries the same one — without them the published one-liner has code
+ *    and no deployment to run it with.
  *
  * The bundle is built into a temporary directory rather than read from
  * `dist/`, so the gate proves the *current* source and never a stale artefact.
@@ -43,6 +47,8 @@ import {
   repositoryVersion,
   stageReleaseAsset,
 } from './stage-release-asset.ts'
+import { stageNpmPackage } from './stage-npm-package.mjs'
+import { SEED_CONFIG_FILES } from './staged-config.mjs'
 
 const root = resolve(fileURLToPath(import.meta.url), '../..')
 
@@ -73,7 +79,7 @@ export function checkStagedTree(contract: StagedTreeContract): string[] {
   if (!existsSync(manifestPath)) {
     problems.push('the staged tree has no package.json — the bundle resolves ../package.json relative to itself')
   } else {
-    let manifest: { name?: string; version?: string; bin?: Record<string, string> }
+    let manifest: { name?: string; version?: string; bin?: Record<string, string>; files?: readonly string[] }
     try {
       manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as typeof manifest
     } catch (error) {
@@ -88,6 +94,9 @@ export function checkStagedTree(contract: StagedTreeContract): string[] {
     }
     if (manifest.bin?.aifudogs !== './dist/aifudogs.mjs') {
       problems.push(`the staged manifest's bin.aifudogs is ${String(manifest.bin?.aifudogs)}, not "./dist/aifudogs.mjs"`)
+    }
+    if (!(manifest.files ?? []).includes('config')) {
+      problems.push("the staged manifest's files list does not name config — the deployment would not travel")
     }
   }
 
@@ -107,6 +116,15 @@ export function checkStagedTree(contract: StagedTreeContract): string[] {
   }
   if (!existsSync(join(treeDir, 'console', 'index.html'))) {
     problems.push('the staged tree has no console/index.html — the bundle resolves ../console/ relative to itself')
+  }
+  // The bundle resolves its deployment relative to itself too. A tree with
+  // code and no `config/` has no identity and no model to route, so
+  // `aifudogs serve` refuses — which is exactly how the published one-liner
+  // failed.
+  for (const file of SEED_CONFIG_FILES) {
+    if (!existsSync(join(treeDir, 'config', file))) {
+      problems.push(`the staged tree has no config/${file} — the bundle resolves its deployment relative to itself`)
+    }
   }
   if (contract.expectSbom && !existsSync(join(treeDir, 'dist', 'sbom.cdx.json'))) {
     problems.push('the staged tree carries no dist/sbom.cdx.json — the build produced one and it did not travel')
@@ -156,12 +174,63 @@ export function checkTarballEntries(entries: readonly string[], name: string): s
     const found = [...roots].join(', ')
     problems.push(`the tarball holds ${String(roots.size)} top-level entries (${found}); it must hold exactly one: ${name}`)
   }
-  for (const required of [`${name}/package.json`, `${name}/dist/aifudogs.mjs`, `${name}/console/index.html`]) {
+  for (const required of [
+    `${name}/package.json`,
+    `${name}/dist/aifudogs.mjs`,
+    `${name}/console/index.html`,
+    ...SEED_CONFIG_FILES.map(file => `${name}/config/${file}`),
+  ]) {
     if (!entries.includes(required)) problems.push(`the tarball has no ${required}`)
   }
   if (entries.includes(`${name}/aifudogs.mjs`)) {
     problems.push('the tarball flattens the bundle to the package root — the broken 0.1.0 layout')
   }
+  return problems
+}
+
+/**
+ * Check the staged npm publish tree against the published contract.
+ *
+ * The npm tarball and the release asset are the same tree, so the deployment
+ * either travels in both or in neither. The manifest's `files` list is the
+ * other half of the claim: a tree that carries `config/` but whose manifest
+ * does not list it is a tree npm drops on publish.
+ * @param stageDir - the staged npm tree.
+ * @param version - the version the manifest must carry.
+ * @returns the problems; empty means the tree holds.
+ */
+export function checkNpmStage(stageDir: string, version: string): string[] {
+  const problems: string[] = []
+  const manifestPath = join(stageDir, 'package.json')
+  if (!existsSync(manifestPath)) {
+    problems.push('the staged npm tree has no package.json')
+  } else {
+    let manifest: { version?: string; bin?: Record<string, string>; files?: readonly string[] }
+    try {
+      manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as typeof manifest
+    } catch (error) {
+      problems.push(`the staged npm manifest is not JSON: ${error instanceof Error ? error.message : String(error)}`)
+      manifest = {}
+    }
+    if (manifest.version !== version) {
+      problems.push(`the staged npm manifest says ${String(manifest.version)}, the repository says ${version}`)
+    }
+    if (manifest.bin?.aifudogs !== './dist/aifudogs.mjs') {
+      problems.push(`the staged npm manifest's bin.aifudogs is ${String(manifest.bin?.aifudogs)}, not "./dist/aifudogs.mjs"`)
+    }
+    if (!(manifest.files ?? []).includes('config')) {
+      problems.push("the staged npm manifest's files list does not name config — npm would drop the deployment")
+    }
+  }
+  if (!existsSync(join(stageDir, 'dist', 'aifudogs.mjs'))) {
+    problems.push('the staged npm tree has no dist/aifudogs.mjs')
+  }
+  for (const file of SEED_CONFIG_FILES) {
+    if (!existsSync(join(stageDir, 'config', file))) {
+      problems.push(`the staged npm tree has no config/${file} — the published one-liner would refuse to boot`)
+    }
+  }
+  problems.push(...mapFiles(stageDir).map(file => `the staged npm tree ships a source map: ${file}`))
   return problems
 }
 
@@ -201,6 +270,11 @@ function main(argv: readonly string[]): number {
 
     const asset = stageReleaseAsset({ root, outDir: join(workspace, 'stage'), bundleDir })
     problems.push(...checkStagedTree({ treeDir: asset.treeDir, version, expectSbom }))
+
+    // The npm tarball is the same tree; it has to carry the same deployment.
+    const npmStage = join(workspace, 'npm-stage')
+    stageNpmPackage({ root, outDir: npmStage, bundleDir })
+    problems.push(...checkNpmStage(npmStage, version))
 
     const entries = tarEntries(asset.tarball)
     problems.push(...checkTarballEntries(entries, name))

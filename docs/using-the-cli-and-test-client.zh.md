@@ -135,7 +135,11 @@ aifudogs control plane on http://127.0.0.1:9080
 `--host`、`--port` 和 `--config` 覆盖配置；`--registry PATH`
 覆盖注册表位置（默认是与配置并列的 `registry.yaml`）。
 配置路径默认是**当前工作目录**下的 `config/gateway.config.yaml`，
-与已提交部署使用的路径相同。文件缺失时使用内置默认值（端口 8080、`data/` 状态）。
+与已提交部署使用的路径相同；当工作目录没有配置时，回落到已安装包自带的**部署**：
+`<pkg>/config/gateway.config.yaml`，相对已安装的 bundle 解析，和找 `../console/`
+的方式一样。正是这一点让 `npm install -g aifudogs && aifudogs serve` 能启动，
+而不是因为缺少身份直接拒绝。`--config` 指定的路径按字面读取——指定的文件缺失
+仍然是缺失，绝不回落。文件缺失时使用内置默认值（端口 8080、`data/` 状态）。
 这些默认值不携带任何凭证族，因为**没有匿名模式**（D31）：既没有 `identityFile`、
 也没有 `federated` 或 `apiKeys` 的网关会拒绝启动。YAML 是硬性切割：
 JSON 配置文件会被拒绝，不会用第二种方式解析。

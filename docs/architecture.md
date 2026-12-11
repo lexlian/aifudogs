@@ -604,6 +604,16 @@ artifact — generations are unsigned authoring data in the target, and the
 defined once, in the registry, and nowhere else — the same rule LiteLLM records
 as "choose one source of truth for models".
 
+The two files travel together, and they travel with the **package**: the npm
+tarball and the portable asset both carry `config/gateway.config.yaml` and the
+`config/registry.yaml` it points at, one level above the bundle, so the bundle
+resolves them relative to itself (`new URL('../config/gateway.config.yaml',
+import.meta.url)`) — the same trick `../package.json` and `../console/` use. A
+command with no `--config` reads the working directory's `config/` first and
+the package's deployment second; a named `--config` is read exactly as named.
+That is what makes `npm install -g aifudogs && aifudogs serve` boot instead of
+refusing for want of an identity.
+
 ```yaml
 # config/gateway.config.yaml — target six-key shape
 bootstrap:
@@ -735,8 +745,10 @@ the endpoint-by-endpoint surface of both planes is [`api-reference.md`](api-refe
 15. the NOTICE freshness check;
 16. the header audit, the documentation gate and the brand-mark check;
 17. the SBOM gate (CycloneDX, full component closure);
-18. the release-asset gate: the portable tarball is staged, unpacked and the
-    extracted bundle answers `--version`;
+18. the release-asset gate: the portable tarball and the npm publish tree are
+    staged, unpacked and checked — the extracted bundle answers `--version`, and
+    both trees carry the deployment (`config/gateway.config.yaml` with the
+    `config/registry.yaml` it points at);
 19. the plugin-SDK type-surface snapshot;
 20. the CLI `--json` schema gate;
 21. the Bun setup, scope-key and shipped-state gates;
@@ -748,8 +760,8 @@ The external standards those gates bind to — FOCUS, CycloneDX, SPDX, OSV, the
 RFCs behind identity and audit, and the vendor APIs behind the sinks — are
 indexed in [`docs/specs/README.md`](specs/README.md).
 
-As of 2026-12-11, `bun run test` runs 7,237 cases across 607 spec files
-(7,051 passed / 186 skipped) without a local model server (the older 8,178 /
+As of 2026-12-11, `bun run test` runs 7,251 cases across 608 spec files
+(7,065 passed / 186 skipped) without a local model server (the older 8,178 /
 553, 354 / 360-with-oMLX and 4,904 / 442 counts are stale);
 `AIFUDOGS_REQUIRE_NATIVE=1` makes the native-binding suite fail rather than fall
 back. Push/PR CI runs only the carrier and unit lanes; the integration lane, the

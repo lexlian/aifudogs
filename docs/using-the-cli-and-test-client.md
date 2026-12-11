@@ -141,12 +141,17 @@ value. The `identity` line names whichever credential family the run has:
 `--host`, `--port`, and `--config` override the config; `--registry PATH`
 overrides the registry location (default `registry.yaml` beside the config).
 The config path defaults to `config/gateway.config.yaml` in the **current
-working directory** — the same path the committed deployment uses. A missing
-file uses the built-in defaults (port 8080, `data/` state), and because
-**there is no anonymous mode** (D31) those defaults carry no credential
-family: a gateway with no `identityFile`, `federated` or `apiKeys` refuses to
-start. YAML is a hard cut: a JSON config file is refused rather than parsed a
-second way.
+working directory** — the same path the committed deployment uses — and to the
+**packaged** deployment the installed package carries when the working
+directory has none: `<pkg>/config/gateway.config.yaml`, resolved relative to
+the installed bundle exactly as `../console/` is. That is what makes
+`npm install -g aifudogs && aifudogs serve` boot instead of refusing for want
+of an identity. A `--config` path is read exactly as named — a missing named
+file stays a missing file, never a fallback. A missing file uses the built-in
+defaults (port 8080, `data/` state), and because **there is no anonymous mode**
+(D31) those defaults carry no credential family: a gateway with no
+`identityFile`, `federated` or `apiKeys` refuses to start. YAML is a hard cut: a
+JSON config file is refused rather than parsed a second way.
 
 `admin` is `serve` plus one convenience: it opens the control-plane console in
 the platform browser. `--no-open` keeps the URL in the log instead, and a
