@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-llm-adapter",
   "description": "The first-party LlmAdapter that exposes the gateway's canonical model to dsh-llm",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

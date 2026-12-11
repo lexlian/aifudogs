@@ -41,6 +41,7 @@ bun run gen:catalog         # after adding/renaming a gateway event
 bun run gen:brand-mark      # after changing the console favicon (README light/dark variants)
 bun run bench:resolution    # rewrite data/benchmarks/* (also bench:sse, bench:gateway)
 bun run build:native        # optional N-API binding (also build:standalone, gen:sbom)
+node scripts/stage-release-asset.ts --out-dir data/release-stage  # the portable release tarball
 bun run rescope:vendor:check  # also vendor:sync (guided upstream sync, dry run by default)
 ```
 
@@ -48,7 +49,7 @@ The chain `verify:all` runs, in order. `scripts/verify-doc-surfaces.ts` reads th
 block, so it cannot drift from `package.json`:
 
 <!-- verify:all-chain:start -->
-`verify:cordis-boundary`, `verify:package-deps`, `verify:package-layout`, `verify:canonical-owners`, `verify:source-literals`, `verify:licences`, `verify:repo-hygiene`, `verify:exposure`, `verify:vendor`, `verify:vendor-tree`, `verify:catalog`, `verify:rules`, `verify:sql`, `verify:sse-budget`, `verify:gateway-budget`, `verify:edge-config`, `verify:focus`, `verify:console-client`, `verify:console-gate-defaults`, `verify:console-contract`, `verify:console-budget`, `lint:a11y`, `verify:notice`, `verify:headers`, `verify:docs`, `verify:brand-mark`, `verify:sbom`, `verify:sdk-surface`, `verify:cli-json`, `verify:bun-setup`, `verify:scope-keys`, `verify:shipped-state`, `verify:bundle-contract`, `verify:bundle-format`, `verify:doc-surfaces`, `verify:test-import-aliases`, `verify:test-isolation`
+`verify:cordis-boundary`, `verify:package-deps`, `verify:package-layout`, `verify:canonical-owners`, `verify:source-literals`, `verify:licences`, `verify:repo-hygiene`, `verify:exposure`, `verify:vendor`, `verify:vendor-tree`, `verify:catalog`, `verify:rules`, `verify:sql`, `verify:sse-budget`, `verify:gateway-budget`, `verify:edge-config`, `verify:focus`, `verify:console-client`, `verify:console-gate-defaults`, `verify:console-contract`, `verify:console-budget`, `lint:a11y`, `verify:notice`, `verify:headers`, `verify:docs`, `verify:brand-mark`, `verify:sbom`, `verify:release-asset`, `verify:sdk-surface`, `verify:cli-json`, `verify:bun-setup`, `verify:scope-keys`, `verify:shipped-state`, `verify:bundle-contract`, `verify:bundle-format`, `verify:doc-surfaces`, `verify:test-import-aliases`, `verify:test-isolation`
 <!-- verify:all-chain:end -->
 
 - Bun 1.4.4 is the launcher (`.bun-version`, `bunfig.toml`); pnpm owns the lockfile, `run.bun = false` keeps Node as script executor. `bun --bun run test` is an opt-in experiment; coverage and CI stay on Node.

@@ -64,7 +64,8 @@ Then one `chore(release): record 0.1.0 and align the docs` commit, mirroring the
 bun run build            # tsc -b + console
 bun run verify:all       # full 38-gate chain
 bun run smoke            # 15-check data-plane gate
-bun run build:standalone # fresh dist/aifudogs.mjs + map + sbom
+bun run build:standalone # fresh dist/aifudogs.mjs + launcher + map
+bun run gen:sbom         # fresh dist/sbom.cdx.json
 ```
 
 CI re-runs `verify:all` on push anyway; the local run is the pre-tag proof.
@@ -82,15 +83,32 @@ One universal asset (the bundle is pure Node — no per-platform binaries). Stag
 inside it so asset users get a complete server:
 
 ```bash
-rm -rf .release-staging && mkdir -p .release-staging/console
-cp dist/aifudogs.mjs dist/aifudogs.mjs.map dist/LICENSE dist/NOTICE dist/sbom.cdx.json .release-staging/
-cp -r packages/console-app/dist/. .release-staging/console/
-tar -czf aifudogs-0.1.0-node26.tar.gz -C .release-staging .
-shasum -a 256 aifudogs-0.1.0-node26.tar.gz > sha256sums.txt
-rm -rf .release-staging
+bun run build && bun run build:standalone && bun run gen:sbom
+node scripts/stage-release-asset.ts --out-dir data/release-stage
 ```
 
-Asset consumers run `AIFUDOGS_CONSOLE_DIR=<unpacked>/console node aifudogs.mjs serve`.
+The script stages a **package root** — `package.json`, `dist/aifudogs.mjs`, `dist/aifudogs`,
+`dist/sbom.cdx.json`, `console/`, `scripts/`, `LICENSE`, `NOTICE`, the READMEs — and tars it
+into one top-level directory, `aifudogs-<version>-node26/`, next to `sha256sums.txt`.
+
+**The layout is not cosmetic.** The bundle resolves its own manifest and its console
+*relative to itself* (`new URL('../package.json', import.meta.url)` in
+`packages/cli/src/version.ts`, `new URL('../console/', import.meta.url)` in
+`packages/cli/src/control.ts`), so the bundle must sit exactly one level below the manifest.
+The first published 0.1.0 asset flattened it to the tarball root, and every command in it
+died with `Cannot find module '../package.json'` — see §3.7.
+
+Asset consumers unpack it and run the bundle in place; the console is found beside it:
+
+```bash
+tar -xzf aifudogs-0.1.0-node26.tar.gz
+node aifudogs-0.1.0-node26/dist/aifudogs.mjs serve
+```
+
+`verify:release-asset` stages the same tree, unpacks the tarball and runs `--version` on the
+**extracted** bundle, so a flattening regression fails the gate instead of the user.
+`tests/integration/release-asset-boot.spec.ts` starts a real gateway from the unpacked
+tarball.
 
 ### 3.5 Release object
 
@@ -119,6 +137,32 @@ release view` then verifies.
 - `.github/workflows/publish.yml` publishes npm with provenance via OIDC trusted publishing on
   `workflow_dispatch` and on future published Releases (§4.3). In scope: requested during this
   release after the registry refused token-based publishing.
+
+---
+
+### 3.7 The 0.1.0 asset defect and its repair
+
+The first published 0.1.0 asset (`aifudogs-0.1.0-node26.tar.gz`) was **broken**: the §3.4
+recipe flattened `dist/aifudogs.mjs` to the tarball root, so the bundle's own
+`new URL('../package.json', import.meta.url)` resolved outside the tarball and every command in
+it — `--version` included — died with `Cannot find module '../package.json'`. No gate opened the
+asset, so the defect shipped.
+
+The repair has three parts:
+
+1. **The recipe.** `scripts/stage-release-asset.ts` stages the npm package's layout: a package
+   root holding the manifest, with the bundle one level below it and the console beside it. The
+   tarball wraps that root in exactly one top-level directory, so an unpack never scatters
+   files over the directory it is unpacked into.
+2. **The gate.** `verify:release-asset` (in the `verify:all` chain) stages the asset, checks the
+   layout, unpacks the tarball and runs `--version` on the **extracted** bundle. The bundle is
+   compiled fresh into a temporary directory, so the gate proves the current source rather than a
+   stale `dist/`.
+3. **The boot proof.** `tests/integration/release-asset-boot.spec.ts` starts a real gateway from
+   the unpacked tarball and checks `/healthz`, the 401 boundary and the packaged console.
+
+The asset is re-uploaded to the same `0.1.0` release with `--clobber`; npm is unaffected
+(`stage-npm-package.mjs` already used the `<pkg>/dist/` layout).
 
 ---
 

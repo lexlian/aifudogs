@@ -9,30 +9,30 @@ package graph. Do not edit it by hand.
 
 ## Workspace packages
 
-- @aifudogs/gateway-accounting@0.1.0 — Apache-2.0
-- @aifudogs/gateway-audit@0.1.0 — Apache-2.0
-- @aifudogs/gateway-budget@0.1.0 — Apache-2.0
-- @aifudogs/gateway-cache@0.1.0 — Apache-2.0
-- @aifudogs/gateway-chargeback@0.1.0 — Apache-2.0
-- @aifudogs/gateway-cli@0.1.0 — Apache-2.0
-- @aifudogs/gateway-compression@0.1.0 — Apache-2.0
-- @aifudogs/gateway-console-app@0.1.0 — Apache-2.0
-- @aifudogs/gateway-control@0.1.0 — Apache-2.0
-- @aifudogs/gateway-core@0.1.0 — Apache-2.0
-- @aifudogs/gateway-distribution@0.1.0 — Apache-2.0
-- @aifudogs/gateway-first-party-plugins@0.1.0 — Apache-2.0
-- @aifudogs/gateway-guardrail@0.1.0 — Apache-2.0
-- @aifudogs/gateway-http@0.1.0 — Apache-2.0
-- @aifudogs/gateway-i18n@0.1.0 — Apache-2.0
-- @aifudogs/gateway-identity@0.1.0 — Apache-2.0
-- @aifudogs/gateway-llm-adapter@0.1.0 — Apache-2.0
-- @aifudogs/gateway-sse-native@0.1.0 — Apache-2.0
-- @aifudogs/gateway-plugin@0.1.0 — Apache-2.0
-- @aifudogs/gateway-policy@0.1.0 — Apache-2.0
-- @aifudogs/gateway-provider@0.1.0 — Apache-2.0
-- @aifudogs/gateway-registry@0.1.0 — Apache-2.0
-- @aifudogs/gateway-routing@0.1.0 — Apache-2.0
-- @aifudogs/gateway-tokenizer@0.1.0 — Apache-2.0
+- @aifudogs/gateway-accounting@0.1.3 — Apache-2.0
+- @aifudogs/gateway-audit@0.1.3 — Apache-2.0
+- @aifudogs/gateway-budget@0.1.3 — Apache-2.0
+- @aifudogs/gateway-cache@0.1.3 — Apache-2.0
+- @aifudogs/gateway-chargeback@0.1.3 — Apache-2.0
+- @aifudogs/gateway-cli@0.1.3 — Apache-2.0
+- @aifudogs/gateway-compression@0.1.3 — Apache-2.0
+- @aifudogs/gateway-console-app@0.1.3 — Apache-2.0
+- @aifudogs/gateway-control@0.1.3 — Apache-2.0
+- @aifudogs/gateway-core@0.1.3 — Apache-2.0
+- @aifudogs/gateway-distribution@0.1.3 — Apache-2.0
+- @aifudogs/gateway-first-party-plugins@0.1.3 — Apache-2.0
+- @aifudogs/gateway-guardrail@0.1.3 — Apache-2.0
+- @aifudogs/gateway-http@0.1.3 — Apache-2.0
+- @aifudogs/gateway-i18n@0.1.3 — Apache-2.0
+- @aifudogs/gateway-identity@0.1.3 — Apache-2.0
+- @aifudogs/gateway-llm-adapter@0.1.3 — Apache-2.0
+- @aifudogs/gateway-sse-native@0.1.3 — Apache-2.0
+- @aifudogs/gateway-plugin@0.1.3 — Apache-2.0
+- @aifudogs/gateway-policy@0.1.3 — Apache-2.0
+- @aifudogs/gateway-provider@0.1.3 — Apache-2.0
+- @aifudogs/gateway-registry@0.1.3 — Apache-2.0
+- @aifudogs/gateway-routing@0.1.3 — Apache-2.0
+- @aifudogs/gateway-tokenizer@0.1.3 — Apache-2.0
 
 ## Vendored components
 

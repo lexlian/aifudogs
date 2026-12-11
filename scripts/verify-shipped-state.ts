@@ -84,7 +84,7 @@ const manifest: Claim[] = [
       {
         file: 'docs/architecture.md',
         needle:
-          'As of 2026-12-02, `bun run test` runs 7,213 cases across 603 spec files',
+          'As of 2026-12-11, `bun run test` runs 7,251 cases across 608 spec files',
         kind: 'doc',
       },
     ],
@@ -109,6 +109,86 @@ const manifest: Claim[] = [
         file: 'package.json',
         needle: '"verify:bun-setup": "node scripts/verify-bun-setup.ts"',
         kind: 'code',
+      },
+    ],
+  },
+  {
+    id: 'no-unpublished-container-image-advertised',
+    anchors: [
+      {
+        // The Dockerfile builds an image locally; nothing pushes one to a
+        // registry. The docs must therefore not advertise a pull-able tag.
+        file: 'docs/architecture.md',
+        needle: '**No image is\npublished to a registry**',
+        kind: 'doc',
+      },
+      {
+        file: 'docs/architecture.zh.md',
+        needle: '**没有任何镜像被发布到镜像仓库**',
+        kind: 'doc',
+      },
+      {
+        // The supported-versions table had the same claim in another file:
+        // "container images still carry this tag". No registry serves one —
+        // Docker Hub's namespace search returns 0 repositories and an
+        // anonymous GHCR pull is refused. SECURITY.md now says so in prose,
+        // which survives a version bump.
+        file: 'SECURITY.md',
+        needle: '**No image is published to a registry.**',
+        kind: 'doc',
+      },
+    ],
+    stale: [
+      {
+        file: 'docs/architecture.md',
+        needle: '| Container | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
+        note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+      {
+        file: 'docs/architecture.zh.md',
+        needle: '| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |',
+        note: 'the deployment table advertised a pull-able image that no registry serves',
+      },
+      {
+        file: 'SECURITY.md',
+        needle: 'container images still carry this tag',
+        note: 'the supported-versions table advertised container images that no registry serves',
+      },
+    ],
+  },
+  {
+    id: 'npm-one-liner-boots',
+    anchors: [
+      {
+        // The CLI finds the deployment the package carries, relative to the
+        // installed bundle — the same trick `../console/` uses.
+        file: 'packages/cli/src/config.ts',
+        needle: 'export function packagedConfigCandidates()',
+        kind: 'code',
+      },
+      {
+        // The tarball carries it: the seed list is one home, shared by the npm
+        // tree and the release asset.
+        file: 'scripts/staged-config.mjs',
+        needle: "export const SEED_CONFIG_FILES = ['gateway.config.yaml', 'registry.yaml']",
+        kind: 'code',
+      },
+      {
+        file: 'scripts/stage-npm-package.mjs',
+        needle: "import { SEED_CONFIG_FILES } from './staged-config.mjs'",
+        kind: 'code',
+      },
+      {
+        // The README promises the one-liner; the promise is only true when
+        // the deployment travels with the package.
+        file: 'README.md',
+        needle: 'That one-liner works because the published package carries its own',
+        kind: 'doc',
+      },
+      {
+        file: 'README.zh.md',
+        needle: '这一行能跑起来，是因为发布出去的包**自带部署**',
+        kind: 'doc',
       },
     ],
   },

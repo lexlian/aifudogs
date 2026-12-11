@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-policy",
   "description": "RBAC and ABAC authorization, the resource-resolution discipline, and the policy bundle compiler",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-cache",
   "description": "L0 prompt-cache awareness: prefix segmentation, cache_control breakpoints, the prefix linter, and the cache economics advisor",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

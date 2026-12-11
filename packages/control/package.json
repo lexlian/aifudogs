@@ -1,7 +1,7 @@
 {
   "name": "@aifudogs/gateway-control",
   "description": "The control plane \u2014 the org tree, cost centres, delegated admin, the admin API, and the audit index",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",

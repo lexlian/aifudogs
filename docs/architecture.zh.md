@@ -589,6 +589,15 @@ gateway-config 六键设计中的严格六键文档：
 定义一次，就在 registry 中，别处不再定义。这与 LiteLLM 记为
 「为模型选择一个事实来源」的规则相同。
 
+这两个文件必须一起走，而且要跟着**包**一起走：npm tarball 与便携资产
+都会携带 `config/gateway.config.yaml` 以及它指向的 `config/registry.yaml`，
+位置在 bundle 上一层，因此 bundle 相对自身解析它们
+（`new URL('../config/gateway.config.yaml', import.meta.url)`）——和解析
+`../package.json`、`../console/` 是同一手法。没有 `--config` 的命令先读工作
+目录下的 `config/`，再读包自带的部署；显式 `--config` 永远按字面读取。正是
+这一点让 `npm install -g aifudogs && aifudogs serve` 能启动，而不是因为缺少
+身份直接拒绝。
+
 ```yaml
 # config/gateway.config.yaml — target six-key shape
 bootstrap:
@@ -685,11 +694,13 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 |---|---|
 | 源码 | `pnpm run build && ./packages/cli/bin/aifudogs.mjs serve` |
 | 单文件 | `pnpm run build:standalone && ./dist/aifudogs serve` |
-| 容器 | `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
+| 容器 | `docker build -t aifudogs/gateway:0.0.2 .`，然后 `docker run -p 8080:8080 aifudogs/gateway:0.0.2` |
 | 原型数据面 | `pnpm run smoke`（15 项检查，进程内；无 CLI） |
 
 容器镜像只包含单文件打包产物；运行期镜像没有
-工具链（管理 SPA 属于控制面的构建）。边缘参考配置在 `deploy/`。分步的启动、身份、上游
+工具链（管理 SPA 属于控制面的构建）。**没有任何镜像被发布到镜像仓库**：
+上面的标签是用本仓库的 `Dockerfile` 在本地构建的，所以 `docker pull` 会失败。
+边缘参考配置在 `deploy/`。分步的启动、身份、上游
 和测试客户端指南是 [`using-the-cli-and-test-client.md`](using-the-cli-and-test-client.md)；
 两个平面的逐端点接口是 [`api-reference.md`](api-reference.md)。
 
@@ -717,19 +728,22 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 15. NOTICE 新鲜度检查；
 16. header 审计、文档门禁和品牌标记检查；
 17. SBOM 门禁（CycloneDX，完整组件闭包）；
-18. 插件 SDK 类型表面快照；
-19. CLI `--json` schema 门禁；
-20. Bun 环境、作用域键和已发布状态门禁；
-21. 配置包线上契约与跨包配置包格式门禁；
-22. 文档表面门禁和两个测试隔离门禁（import 别名、
+18. 发布资产门禁：便携 tarball 与 npm 发布树都被暂存、解包并检查——解包后的
+    bundle 回答 `--version`，两棵树都携带部署（`config/gateway.config.yaml`
+    以及它指向的 `config/registry.yaml`）；
+19. 插件 SDK 类型表面快照；
+20. CLI `--json` schema 门禁；
+21. Bun 环境、作用域键和已发布状态门禁；
+22. 配置包线上契约与跨包配置包格式门禁；
+23. 文档表面门禁和两个测试隔离门禁（import 别名、
     fork 隔离）。
 
 这些门禁绑定的外部标准包括 FOCUS、CycloneDX、SPDX、OSV、
 身份与审计背后的 RFC，以及各汇背后的 vendor API；
 索引在 [`docs/specs/README.md`](specs/README.md) 中。
 
-截至 2026-12-02，`bun run test` 在 603 个 spec 文件上运行 7,213 个用例
-（7,027 通过 / 186 跳过），没有本地模型服务器
+截至 2026-12-11，`bun run test` 在 608 个 spec 文件上运行 7,251 个用例
+（7,065 通过 / 186 跳过），没有本地模型服务器
 （旧的 8,178 / 553、带 oMLX 的 354 / 360 和 4,904 / 442 计数已过时）；
 `AIFUDOGS_REQUIRE_NATIVE=1` 让原生绑定测试失败而不是回退。
 推送/PR 的 CI 只运行 carriers 与 unit 通道；集成通道、完整套件以及

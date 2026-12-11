@@ -58,6 +58,7 @@ packages/console-app/tests/routing-screen.spec.tsx	vi.mock	module mock — a sha
 packages/console-app/tests/screen-error-boundary.spec.tsx	vi.spyOn	spy on a shared object would leak into later files
 packages/console-app/tests/settings-locale.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
 packages/console-app/tests/spend-actuals.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
+packages/console-app/tests/toast.spec.tsx	vi.useFakeTimers	fake timers would outlive the file
 packages/console-app/tests/topbar-menu.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
 packages/console-app/tests/unit-picker.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory
 packages/console-app/tests/user-management.spec.tsx	vi.mock	module mock — a shared registry would silently ignore its factory

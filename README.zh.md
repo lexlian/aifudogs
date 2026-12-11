@@ -193,7 +193,22 @@ npm install -g aifudogs
 aifudogs serve
 ```
 
-这就是仓库测试时走的顺序：两个平面、一把持有虚拟模型的密钥、一次经由 mock
+这一行能跑起来，是因为发布出去的包**自带部署**：随 tarball 一起发布的还有
+`config/gateway.config.yaml` 以及它指向的 `config/registry.yaml`，CLI 相对已
+安装的 bundle 去找它们——和找 `../console/` 的方式一样。工作目录里如果有自己的
+`config/gateway.config.yaml`，以它为准；显式 `--config` 永远按字面读取。
+
+随包发布的部署是生产形态的那一份，所以要知道它会做什么：
+
+- 数据面监听 `127.0.0.1:8080`，控制面监听 `127.0.0.1:9080`；
+- `dataDir` 是 `./data`，相对**当前工作目录**解析——从 `$HOME` 跑这一行命令，
+  数据就落在 `$HOME/data`；
+- 凭据族是回环开发密钥 `sk-gw-dev-local`，而只允许回环的凭据族在公网监听器上
+  会被拒绝；
+- `deployEnv` 是 `prod`，因此经控制台或 CLI 签发的密钥只是一份暂存草稿，要等
+  运维激活该版本。
+
+在仓库里，测试覆盖的顺序是两个平面、一把持有虚拟模型的密钥、一次经由 mock
 提供商的调用，最后是诊断。需要 Node 26 LTS 或更高版本，以及 pnpm 11.13.1（`packageManager` 固定的版本）。
 
 ```bash
@@ -311,13 +326,13 @@ config check` 只校验、不启动任何东西；`aifudogs config dump` 打印�
 ```bash
 pnpm install
 bun run build               # tsc -b — emits lib/ for every package, then the console bundle
-bun run test                # vitest: unit + carriers + integration, 7,213 cases in 603 spec files (2026-12-02)
+bun run test                # vitest: unit + carriers + integration, 7,251 cases in 608 spec files (2026-12-11)
 bun run test:unit           # carriers + unit only; the <10 s developer loop
 bun run lint                # oxlint
 bun run verify:all          # 38 gates: boundary, deps, layout, licences, vendor ×2,
                             # catalog, SQL, SSE + gateway budgets, edge, FOCUS,
                             # console ×5, a11y, NOTICE, headers, docs, brand mark,
-                            # SBOM, SDK surface, ...
+                            # SBOM, release asset, SDK surface, ...
 bun run coverage            # Vitest + v8 → coverage/ (gitignored)
 node scripts/coverage-gaps.ts   # what to test next, per package
 bun run build:standalone    # dist/aifudogs.mjs + dist/aifudogs

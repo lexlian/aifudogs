@@ -18,6 +18,7 @@ import { createPublicKey } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { dump } from 'js-yaml'
 import { ElasticBulkSink, KafkaSink, LokiSink, NdjsonHttpSink, SplunkHecSink } from '@aifudogs/gateway-audit'
 import type { AuditSink } from '@aifudogs/gateway-audit'
@@ -2048,6 +2049,53 @@ function declaredAt(document: unknown, path: string): boolean {
 export const DEFAULT_CONFIG_PATH = 'config/gateway.config.yaml'
 
 /**
+ * The packaged configuration candidates, in the order they are tried.
+ *
+ * A published package carries its own deployment. The npm tarball and the
+ * release asset both ship `config/gateway.config.yaml` (and the
+ * `registry.yaml` beside it) one level above the bundle, and the bundle finds
+ * them relative to *itself* — `new URL(..., import.meta.url)` — the same way
+ * it finds `../package.json` and `../console/`. A source checkout resolves the
+ * repository's own `config/` instead.
+ *
+ * The candidates are absolute on purpose: a global install has no repository
+ * to be relative to, and the working directory is not where a package keeps
+ * its configuration.
+ * @returns the candidate paths, most specific first.
+ */
+export function packagedConfigCandidates(): readonly string[] {
+  return [
+    // <pkg>/dist/aifudogs.mjs → <pkg>/config/gateway.config.yaml
+    fileURLToPath(new URL('../config/gateway.config.yaml', import.meta.url)),
+    // packages/cli/{src,lib}/config.ts → <repo>/config/gateway.config.yaml
+    fileURLToPath(new URL('../../../config/gateway.config.yaml', import.meta.url)),
+  ]
+}
+
+/**
+ * The configuration a bare command reads.
+ *
+ * The working directory wins: a deployment that ships its own
+ * `config/gateway.config.yaml` is the operator's, not the package's. Only when
+ * the working directory has none does the packaged configuration answer, and
+ * that is what makes `npm install -g aifudogs && aifudogs serve` boot instead
+ * of refusing for want of an identity.
+ *
+ * An explicit `--config` never reaches this function: a named path is the
+ * operator's decision, and a missing named file must stay a missing file.
+ * @param cwd - the working directory to look in first.
+ * @returns the path to read, absolute.
+ */
+export function resolveDefaultConfigPath(cwd: string = process.cwd()): string {
+  const local = resolve(cwd, DEFAULT_CONFIG_PATH)
+  if (existsSync(local)) return local
+  for (const candidate of packagedConfigCandidates()) {
+    if (existsSync(candidate)) return candidate
+  }
+  return local
+}
+
+/**
  * The control-plane section as a plain record.
  *
  * YAML can spell any config field as any shape, so this is the one guard every
@@ -3367,13 +3415,20 @@ export function validateDeployEnv(config: CliConfig, configPath = DEFAULT_CONFIG
 
 /**
  * Load the configuration file.
- * @param path - the path; defaults to `gateway.config.yaml`.
+ *
+ * With no path, the working directory's `config/gateway.config.yaml` answers,
+ * and the packaged configuration answers when the working directory has none
+ * — see {@link resolveDefaultConfigPath}. A named path is read exactly as
+ * named: a missing named file is still a missing file, never a silent
+ * fallback.
+ * @param path - the path; defaults to the working directory's, then the
+ *   packaged, configuration.
  * @returns the loaded config and its source.
  * @throws {StartupError} when the path or the file is JSON, when the document
  *   does not parse, or when it still declares `models[]`.
  */
-export function loadConfig(path = DEFAULT_CONFIG_PATH): LoadedConfig {
-  const resolved = resolve(path)
+export function loadConfig(path?: string): LoadedConfig {
+  const resolved = path === undefined ? resolveDefaultConfigPath() : resolve(path)
   if (/\.json$/i.test(resolved)) throw jsonRetired(resolved, 'a .json path')
   if (!existsSync(resolved)) {
     const document = defaultConfigDocument()

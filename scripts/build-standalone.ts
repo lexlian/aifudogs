@@ -9,6 +9,14 @@
  * This is a single-file distribution rather than a Node SEA binary: it keeps
  * the build portable across platforms and still satisfies "one command starts
  * a working gateway".
+ *
+ * `--out-dir` builds somewhere else. The release-asset gate builds into a
+ * temporary directory so it proves the *current* source, not whatever bundle
+ * a previous run happened to leave in `dist/`.
+ *
+ * ```bash
+ * node scripts/build-standalone.ts --out-dir /tmp/aifudogs-bundle
+ * ```
  */
 
 import { chmodSync, copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -17,7 +25,21 @@ import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'esbuild'
 
 const root = resolve(fileURLToPath(import.meta.url), '../..')
-const outdir = join(root, 'dist')
+
+/**
+ * The output directory: `--out-dir` when it is given, the repository's `dist/`
+ * otherwise.
+ * @param argv - the process arguments.
+ * @returns the directory the bundle lands in.
+ */
+export function outDirOf(argv: readonly string[]): string {
+  const index = argv.indexOf('--out-dir')
+  const value = index < 0 ? undefined : argv[index + 1]
+  if (value === undefined || value.startsWith('--')) return join(root, 'dist')
+  return resolve(root, value)
+}
+
+const outdir = outDirOf(process.argv.slice(2))
 
 /**
  * `unicode-properties` (reached through fontkit/pdfkit) loads its Unicode trie
