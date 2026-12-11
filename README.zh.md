@@ -311,13 +311,13 @@ config check` 只校验、不启动任何东西；`aifudogs config dump` 打印�
 ```bash
 pnpm install
 bun run build               # tsc -b — emits lib/ for every package, then the console bundle
-bun run test                # vitest: unit + carriers + integration, 7,213 cases in 603 spec files (2026-12-02)
+bun run test                # vitest: unit + carriers + integration, 7,232 cases in 606 spec files (2026-12-11)
 bun run test:unit           # carriers + unit only; the <10 s developer loop
 bun run lint                # oxlint
 bun run verify:all          # 38 gates: boundary, deps, layout, licences, vendor ×2,
                             # catalog, SQL, SSE + gateway budgets, edge, FOCUS,
                             # console ×5, a11y, NOTICE, headers, docs, brand mark,
-                            # SBOM, SDK surface, ...
+                            # SBOM, release asset, SDK surface, ...
 bun run coverage            # Vitest + v8 → coverage/ (gitignored)
 node scripts/coverage-gaps.ts   # what to test next, per package
 bun run build:standalone    # dist/aifudogs.mjs + dist/aifudogs

@@ -717,19 +717,21 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 15. NOTICE 新鲜度检查；
 16. header 审计、文档门禁和品牌标记检查；
 17. SBOM 门禁（CycloneDX，完整组件闭包）；
-18. 插件 SDK 类型表面快照；
-19. CLI `--json` schema 门禁；
-20. Bun 环境、作用域键和已发布状态门禁；
-21. 配置包线上契约与跨包配置包格式门禁；
-22. 文档表面门禁和两个测试隔离门禁（import 别名、
+18. 发布资产门禁：便携 tarball 被暂存、解包，解包后的
+    bundle 回答 `--version`；
+19. 插件 SDK 类型表面快照；
+20. CLI `--json` schema 门禁；
+21. Bun 环境、作用域键和已发布状态门禁；
+22. 配置包线上契约与跨包配置包格式门禁；
+23. 文档表面门禁和两个测试隔离门禁（import 别名、
     fork 隔离）。
 
 这些门禁绑定的外部标准包括 FOCUS、CycloneDX、SPDX、OSV、
 身份与审计背后的 RFC，以及各汇背后的 vendor API；
 索引在 [`docs/specs/README.md`](specs/README.md) 中。
 
-截至 2026-12-02，`bun run test` 在 603 个 spec 文件上运行 7,213 个用例
-（7,027 通过 / 186 跳过），没有本地模型服务器
+截至 2026-12-11，`bun run test` 在 606 个 spec 文件上运行 7,232 个用例
+（7,046 通过 / 186 跳过），没有本地模型服务器
 （旧的 8,178 / 553、带 oMLX 的 354 / 360 和 4,904 / 442 计数已过时）；
 `AIFUDOGS_REQUIRE_NATIVE=1` 让原生绑定测试失败而不是回退。
 推送/PR 的 CI 只运行 carriers 与 unit 通道；集成通道、完整套件以及

@@ -25,6 +25,18 @@ Earlier releases were source releases; this is the first installable artifact.
 > npm versions are immutable, so earlier npm versions remain superseded on the
 > registry; the Git tag, this Release and the portable asset remain `0.1.0`.
 
+> **Asset follow-up:** the first portable asset uploaded with this Release was
+> flattened to the tarball root, so the bundle resolved its own manifest
+> *outside* the tarball and every command in it — `--version` included —
+> aborted with `Cannot find module '../package.json'`. The asset now ships
+> the npm package's layout (a package root carrying `package.json`, with the
+> bundle one level below it and the console beside it), wrapped in exactly one
+> top-level directory. The tarball was rebuilt and re-uploaded to this
+> Release; `sha256sums.txt` records the current digest. The staging recipe is
+> now `scripts/stage-release-asset.ts`, the `verify:release-asset` gate stages
+> the asset, unpacks the tarball and runs the extracted bundle, and
+> `tests/integration/release-asset-boot.spec.ts` boots a gateway from it.
+
 ### Added
 
 - `npm install -g aifudogs` installs the CLI as one self-contained ESM file
@@ -32,7 +44,13 @@ Earlier releases were source releases; this is the first installable artifact.
   `aifudogs`, `aifudogs-verify-pack` and `aifudogs-verify-chain` bins are all
   in the package; `@aifudogs/*` stay bundled, so nothing else is installed.
 - A portable GitHub Release asset with the standalone bundle, console,
-  licence, notice and SBOM, plus SHA-256 checksums.
+  licence, notice and SBOM, plus SHA-256 checksums. The asset carries the
+  npm package's layout, so `npm install -g aifudogs` and the tarball ship the
+  same tree.
+- A `verify:release-asset` gate: it stages the portable asset, checks the
+  layout the bundle's relative resolution depends on, unpacks the tarball and
+  runs `--version` on the **extracted** bundle — so a packaging regression
+  fails the build instead of the user.
 - Measured performance baselines in `docs/benchmarks.md`: service resolution,
   the SSE scanner, gateway overhead, identity and production-shaped load
   scenarios driven by llmsim. Raw reports stay gitignored; the full reports

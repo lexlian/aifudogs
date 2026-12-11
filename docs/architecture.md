@@ -733,19 +733,21 @@ the endpoint-by-endpoint surface of both planes is [`api-reference.md`](api-refe
 15. the NOTICE freshness check;
 16. the header audit, the documentation gate and the brand-mark check;
 17. the SBOM gate (CycloneDX, full component closure);
-18. the plugin-SDK type-surface snapshot;
-19. the CLI `--json` schema gate;
-20. the Bun setup, scope-key and shipped-state gates;
-21. the bundle wire-contract and cross-package bundle-format gates;
-22. the doc-surface gate and the two test-isolation gates (import aliases,
+18. the release-asset gate: the portable tarball is staged, unpacked and the
+    extracted bundle answers `--version`;
+19. the plugin-SDK type-surface snapshot;
+20. the CLI `--json` schema gate;
+21. the Bun setup, scope-key and shipped-state gates;
+22. the bundle wire-contract and cross-package bundle-format gates;
+23. the doc-surface gate and the two test-isolation gates (import aliases,
     fork isolation).
 
 The external standards those gates bind to — FOCUS, CycloneDX, SPDX, OSV, the
 RFCs behind identity and audit, and the vendor APIs behind the sinks — are
 indexed in [`docs/specs/README.md`](specs/README.md).
 
-As of 2026-12-02, `bun run test` runs 7,213 cases across 603 spec files
-(7,027 passed / 186 skipped) without a local model server (the older 8,178 /
+As of 2026-12-11, `bun run test` runs 7,232 cases across 606 spec files
+(7,046 passed / 186 skipped) without a local model server (the older 8,178 /
 553, 354 / 360-with-oMLX and 4,904 / 442 counts are stale);
 `AIFUDOGS_REQUIRE_NATIVE=1` makes the native-binding suite fail rather than fall
 back. Push/PR CI runs only the carrier and unit lanes; the integration lane, the
