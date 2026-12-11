@@ -423,13 +423,13 @@ flowchart TD
   toolFacts["ToolCallFacts<br/>→ usage row + audit"]
 
   identity -->|"phase + scope"| policy
-  policy -->|"phase"| budget
+  policy -->|"phase"| egress
+  egress -->|"phase"| budget
   budget -->|"phase"| compression
   compression -->|"phase"| cache
   cache -->|"phase"| route
-  cacheResponse -->|"phase"| egress
-  route -->|"phase"| egress
-  egress -->|"phase"| upstream
+  route -->|"phase"| cacheResponse
+  route -->|"phase"| upstream
   upstream -->|"phase"| stream
   stream -->|"phase"| tools
   tools -->|"phase"| pricing
