@@ -84,7 +84,7 @@ const manifest: Claim[] = [
       {
         file: 'docs/architecture.md',
         needle:
-          'As of 2026-12-11, `bun run test` runs 7,232 cases across 606 spec files',
+          'As of 2026-12-11, `bun run test` runs 7,237 cases across 607 spec files',
         kind: 'doc',
       },
     ],

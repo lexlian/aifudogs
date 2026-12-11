@@ -730,8 +730,8 @@ YAML 是硬切割：JSON 读取器直接删除，而不是弃用，因为两个
 身份与审计背后的 RFC，以及各汇背后的 vendor API；
 索引在 [`docs/specs/README.md`](specs/README.md) 中。
 
-截至 2026-12-11，`bun run test` 在 606 个 spec 文件上运行 7,232 个用例
-（7,046 通过 / 186 跳过），没有本地模型服务器
+截至 2026-12-11，`bun run test` 在 607 个 spec 文件上运行 7,237 个用例
+（7,051 通过 / 186 跳过），没有本地模型服务器
 （旧的 8,178 / 553、带 oMLX 的 354 / 360 和 4,904 / 442 计数已过时）；
 `AIFUDOGS_REQUIRE_NATIVE=1` 让原生绑定测试失败而不是回退。
 推送/PR 的 CI 只运行 carriers 与 unit 通道；集成通道、完整套件以及

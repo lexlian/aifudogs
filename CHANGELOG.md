@@ -65,6 +65,17 @@ Earlier releases were source releases; this is the first installable artifact.
 - Packing rebuilds and smokes the standalone bundle through a `prepack` hook,
   so a stale bundle cannot be published.
 
+### Fixed
+
+- The console toast's auto-dismiss timer is now cleared when the toast
+  provider unmounts. The timer used to outlive the tree and fire against a
+  torn-down environment, which surfaced as an unhandled
+  `ReferenceError: window is not defined` **after** a test file had passed —
+  a failure attributed to an unrelated file. The fix tracks every pending
+  dismiss timer and clears them in an effect cleanup, matching what the other
+  four console components already did. A new `console-app` toast spec covers
+  the surface and asserts that unmounting leaves no timer behind.
+
 ## [0.0.2] - 2026-12-02
 
 A maintenance release: the CI lanes are split so a push stays fast, the

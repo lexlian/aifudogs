@@ -746,8 +746,8 @@ The external standards those gates bind to — FOCUS, CycloneDX, SPDX, OSV, the
 RFCs behind identity and audit, and the vendor APIs behind the sinks — are
 indexed in [`docs/specs/README.md`](specs/README.md).
 
-As of 2026-12-11, `bun run test` runs 7,232 cases across 606 spec files
-(7,046 passed / 186 skipped) without a local model server (the older 8,178 /
+As of 2026-12-11, `bun run test` runs 7,237 cases across 607 spec files
+(7,051 passed / 186 skipped) without a local model server (the older 8,178 /
 553, 354 / 360-with-oMLX and 4,904 / 442 counts are stale);
 `AIFUDOGS_REQUIRE_NATIVE=1` makes the native-binding suite fail rather than fall
 back. Push/PR CI runs only the carrier and unit lanes; the integration lane, the
