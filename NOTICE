@@ -48,6 +48,7 @@ package graph. Do not edit it by hand.
 
 ## Third-party components
 
+- @deepseek-ai/cordis@4.1.0 — MIT
 - @deepseek-ai/dsh-host-webserver@0.2.2-rc.5 — MIT
 - @deepseek-ai/dsh-llm@0.2.2-rc.5 — MIT
 - @deepseek-ai/dsh-scope@0.2.2-rc.5 — MIT
