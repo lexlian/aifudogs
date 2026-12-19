@@ -36,7 +36,7 @@ export class GatewayError extends Error {
 // + timingSafeEqual as a stand-in. Plaintext shown once at creation.
 // ─────────────────────────────────────────────────────────────────────────────
 export class KeyStore {
-  constructor(file) { this.file = file; this.keys = []; this.mtime = 0 }
+  constructor(file, { now = () => Date.now() } = {}) { this.file = file; this.keys = []; this.mtime = 0; this.now = now }
   static hash(secret) { return crypto.createHash('sha256').update(secret).digest('hex') }
   async load() {
     try {
@@ -72,7 +72,7 @@ export class KeyStore {
     const rec = this.keys.find((k) => k.id === id)
     if (!rec) throw new GatewayError(404, 'key_not_found', `no key ${id}`)
     const secret = 'sk-gw-' + crypto.randomBytes(24).toString('hex')
-    rec.history.push({ hash: rec.hash, retiredAt: new Date().toISOString(), overlapMs })
+    rec.history.push({ hash: rec.hash, retiredAt: new Date(this.now()).toISOString(), overlapMs })
     rec.hash = KeyStore.hash(secret)
     await this.save()
     return { ...rec, secret }
@@ -93,7 +93,8 @@ export class KeyStore {
       for (const h of rec.history) {
         if (crypto.timingSafeEqual(Buffer.from(h.hash), Buffer.from(digest))) {
           const retired = Date.parse(h.retiredAt)
-          if (Date.now() - retired <= (h.overlapMs ?? 0)) return rec
+          const overlapMs = h.overlapMs ?? 0
+          if (overlapMs > 0 && this.now() - retired < overlapMs) return rec
         }
       }
     }
