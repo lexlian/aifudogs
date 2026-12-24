@@ -446,7 +446,10 @@ describe('file sink (G3)', () => {
       const logs = join(dir, 'logs')
       const filePath = join(logs, 'gateway.ndjson')
       await mkdir(logs, { recursive: true })
-      const ancient = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
+      // Anchor the ancient segment to the sink's fixed clock, never wall time:
+      // a wall-clock date drifts past retentionDays while the fixed NOW does
+      // not, silently skipping the retention branch (and dropping cli coverage).
+      const ancient = new Date(NOW().getTime() - 30 * 86_400_000).toISOString().slice(0, 10)
       await writeFile(join(logs, `gateway.${ancient}.ndjson`), '{}\n')
       await writeFile(join(logs, 'gateway.2026-11-26.ndjson'), '{}\n')
       await writeFile(join(logs, 'gateway.2026-11-27.ndjson'), '{}\n')
